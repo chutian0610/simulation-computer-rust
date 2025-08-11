@@ -14,7 +14,7 @@ use crate::{
 /// | 1 | 0 | 0 |
 /// | 0 | 1 | 1 |
 #[derive(Debug, Default, Clone)]
-struct Encoder2_1 {
+pub struct Encoder2_1 {
     input: [Wire; 2],
     output: [Wire; 1],
 }
@@ -81,7 +81,7 @@ impl Component for Encoder2_1 {
 ///  1: "out1"
 /// ```
 #[derive(Debug, Default, Clone)]
-struct Encoder4_2 {
+pub struct Encoder4_2 {
     input: [Wire; 4],
     output: [Wire; 2],
     or_gates: [ORGate; 2],
@@ -160,7 +160,7 @@ impl Component for Encoder4_2 {
 /// ```
 ///
 #[derive(Debug, Default, Clone)]
-struct PriorityEncoder4_2 {
+pub struct PriorityEncoder4_2 {
     input: [Wire; 4],
     output: [Wire; 3],
     or_gate_1: ORGate,

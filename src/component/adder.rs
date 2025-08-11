@@ -19,7 +19,7 @@ use crate::{
 /// the carry bit is the and of the two bits.
 ///
 #[derive(Debug, Default, Clone)]
-struct HalfAdder {
+pub struct HalfAdder {
     input: [Wire; 2],
     output: [Wire; 2],
     and_gate: ANDGate,
@@ -85,7 +85,7 @@ impl Component for HalfAdder {
 /// the first bit is the sum bit, and the second bit is the carry bit.
 
 #[derive(Debug, Default, Clone)]
-struct FullAdder {
+pub struct FullAdder {
     half_adder: [HalfAdder; 2],
     or_gate: ORGate,
     input: [Wire; 3],
@@ -163,7 +163,7 @@ impl Component for FullAdder {
 ///  4: "carry"
 /// ```
 #[derive(Debug, Clone)]
-struct RippleCarryAdderN {
+pub struct RippleCarryAdderN {
     n_way: usize,
     input: Vec<Wire>,
     full_adders: Vec<FullAdder>,
@@ -270,7 +270,7 @@ impl Component for RippleCarryAdderN {
 ///  4: "carry"
 /// ```
 #[derive(Debug, Clone)]
-struct LookAheadCarryAdderN {
+pub struct LookAheadCarryAdderN {
     n_way: usize,
     input: Vec<Wire>,
     output: Vec<Wire>,
@@ -365,7 +365,7 @@ impl Component for LookAheadCarryAdderN {
 
 #[cfg(test)]
 mod tests {
-    use crate::{circuit::Potentials, component::adder};
+    use crate::circuit::Potentials;
 
     use super::*;
     use rstest::rstest;

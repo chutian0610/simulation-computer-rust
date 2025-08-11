@@ -1,10 +1,11 @@
 use crate::{
     circuit::{ANDGate, NOTGate, Potential, Wire},
     component::Component,
+    component::enabler::EnablerN,
 };
 
 #[derive(Debug, Default, Clone)]
-struct Decoder1_2 {
+pub struct Decoder1_2 {
     input: [Wire; 1],
     output: [Wire; 2],
     not_gate: NOTGate,
@@ -41,7 +42,7 @@ impl Component for Decoder1_2 {
 }
 
 #[derive(Debug, Default, Clone)]
-struct Decoder2_4 {
+pub struct Decoder2_4 {
     input: [Wire; 2],
     output: [Wire; 4],
     not_gate: [NOTGate; 2],
@@ -85,12 +86,17 @@ impl Component for Decoder2_4 {
     }
 }
 
+#[derive(Debug, Clone)]
+pub struct Decoder3_8 {
+    input: [Wire; 3],
+    output: [Wire; 8],
+    decode1: Decoder2_4,
+    decode2: Decoder2_4,
+    enabler: EnablerN,
+}
+
 #[cfg(test)]
 mod tests {
-    use crate::{
-        circuit::Potentials,
-        component::{adder, decoder},
-    };
 
     use super::*;
     use rstest::rstest;
