@@ -3,7 +3,12 @@ use crate::{
     component::Component,
     component::enabler::EnablerN,
 };
-
+/// 1-2 decoder
+///
+/// | input | output |
+/// | ----- | ------ |
+/// | 0     | 10     |
+/// | 1     | 01     |
 #[derive(Debug, Default, Clone)]
 pub struct Decoder1_2 {
     input: [Wire; 1],
@@ -41,6 +46,14 @@ impl Component for Decoder1_2 {
     }
 }
 
+/// 2-4 decoder
+///
+/// | input | output |
+/// | ----- | ------ |
+/// | 00    | 1000   |
+/// | 01    | 0100   |
+/// | 10    | 0010   |
+/// | 11    | 0001   |
 #[derive(Debug, Default, Clone)]
 pub struct Decoder2_4 {
     input: [Wire; 2],
@@ -86,6 +99,22 @@ impl Component for Decoder2_4 {
     }
 }
 
+/// 3-8 decoder
+///
+/// | input | output |
+/// | ----- | ------ |
+/// | 000   | 10000000 |
+/// | 001   | 01000000 |
+/// | 010   | 00100000 |
+/// | 011   | 00010000 |
+/// | 100   | 00001000 |
+/// | 101   | 00000100 |
+/// | 110   | 00000010 |
+/// | 111   | 00000001 |
+///
+/// if want to build more complex decoder, see
+/// - [Circuit Design of 4 to 16 Decoder Using 3 to 8 Decoder](https://www.elprocus.com/designing-4-to-16-decoder-using-3-to-8-decoder/)
+/// - [How can I construct a 8X256 decoder using 4X16 decoders only?](https://www.quora.com/How-can-I-construct-a-8X256-decoder-using-4X16-decoders-only)
 #[derive(Debug, Clone)]
 pub struct Decoder3_8 {
     input: [Wire; 3],
