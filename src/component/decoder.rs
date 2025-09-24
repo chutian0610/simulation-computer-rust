@@ -121,7 +121,67 @@ pub struct Decoder3_8 {
     output: [Wire; 8],
     decode1: Decoder2_4,
     decode2: Decoder2_4,
-    enabler: EnablerN,
+    enabler: [EnablerN; 2],
+    not_gate: NOTGate,
+}
+
+impl Decoder3_8 {
+    fn new() -> Self {
+        Self {
+            input: [Wire::default(); 3],
+            output: [Wire::default(); 8],
+            decode1: Decoder2_4::default(),
+            decode2: Decoder2_4::default(),
+            enabler: [EnablerN::new(4), EnablerN::new(4)],
+            not_gate: NOTGate::default(),
+        }
+    }
+}
+
+impl Component for Decoder3_8 {
+    fn get_pin_output(&self, position: usize) -> Potential {
+        assert!(
+            position < self.get_pin_count().1,
+            "position must be less than {}",
+            self.get_pin_count().1
+        );
+        self.output[position].output()
+    }
+
+    fn set_pin_input(&mut self, position: usize, value: &Potential) {
+        assert!(
+            position < self.get_pin_count().0,
+            "position must be less than {}",
+            self.get_pin_count().0
+        );
+        self.input[position].input(value);
+    }
+
+    fn update_state(&mut self) {
+        let bool_vec = vec![self.input[0].output(), self.input[1].output()];
+        self.decode1.input(&bool_vec);
+        self.decode2.input(&bool_vec);
+        self.not_gate.input(&self.input[2].output());
+
+        let mut enable_vec_1 = self.decode1.output();
+        enable_vec_1.push(self.not_gate.output());
+        let mut enable_vec_2 = self.decode2.output();
+        enable_vec_2.push(self.input[2].output());
+        self.enabler[0].input(&enable_vec_1);
+        self.enabler[1].input(&enable_vec_2);
+
+        let half_len = self.output.len() / 2;
+        let first_half = self.enabler[0].output();
+        let second_half = self.enabler[1].output();
+        for i in 0..half_len {
+            self.output[i].input(&first_half[i]);
+            self.output[i + half_len].input(&second_half[i]);
+        }
+    }
+
+    fn get_pin_count(&self) -> (usize, usize) {
+        (3, 8)
+    }
 }
 
 #[cfg(test)]
@@ -164,6 +224,30 @@ mod tests {
         #[case] output: Vec<Potential>,
     ) {
         let mut decoder = Decoder2_4::default();
+        decoder.input(&input);
+        assert_eq!(decoder.output(), output);
+    }
+
+    #[test]
+    fn test_decoder3_8_default() {
+        let decoder = Decoder3_8::new();
+        assert_eq!(decoder.output(), vec![false; 8]);
+    }
+
+    #[rstest]
+    #[case(vec![false, false, false], vec![true, false, false, false, false, false, false, false])]
+    #[case(vec![true, false, false], vec![false, true, false, false, false, false, false, false])]
+    #[case(vec![false, true, false], vec![false, false, true, false, false, false, false, false])]
+    #[case(vec![true, true, false], vec![false, false, false, true, false, false, false, false])]
+    #[case(vec![false, false, true], vec![false, false, false, false, true, false, false, false])]
+    #[case(vec![true, false, true], vec![false, false, false, false, false, true, false, false])]
+    #[case(vec![false, true, true], vec![false, false, false, false, false, false, true, false])]
+    #[case(vec![true, true, true], vec![false, false, false, false, false, false, false, true])]
+    fn test_decoder3_8_with_truth_table(
+        #[case] input: Vec<Potential>,
+        #[case] output: Vec<Potential>,
+    ) {
+        let mut decoder = Decoder3_8::new();
         decoder.input(&input);
         assert_eq!(decoder.output(), output);
     }
