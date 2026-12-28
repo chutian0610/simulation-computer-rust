@@ -1,5 +1,5 @@
-use simulation_computer_circuit::{ANDGate, Potential, Wire};
 use crate::Component;
+use simulation_computer_circuit::{ANDGate, Potential, Wire};
 
 /// Bus 1 places the number 1 on the bus when enabled.
 ///
@@ -60,7 +60,8 @@ impl Component for Bus1 {
     fn update_state(&mut self) {
         let enable = self.input[0].output();
         for i in 0..self.n_bits {
-            let bit_value = i == self.n_bits - 1;
+            // Pin 0 is the least-significant bit throughout the circuit model.
+            let bit_value = i == 0;
             self.and_gates[i].input(&bit_value, &enable);
             self.output[i].input(&self.and_gates[i].output());
         }
@@ -83,7 +84,7 @@ mod tests {
         bus1.input(&vec![true]);
         assert_eq!(
             bus1.output(),
-            vec![false, false, false, false, false, false, false, true]
+            vec![true, false, false, false, false, false, false, false]
         );
     }
 

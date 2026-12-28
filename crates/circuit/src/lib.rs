@@ -137,24 +137,19 @@ impl Potentials {
     /// * `Self` - The new Potentials.
     pub fn from_little_endian(little_endian: &str, ignore_padding: bool) -> Self {
         let mut data = Vec::new();
-        let mut ignore = true;
-        for c in little_endian.chars().rev() {
+        for c in little_endian.chars() {
             match c {
-                '0' => {
-                    ignore = ignore && true;
-                    if !ignore_padding || (ignore_padding && !ignore) {
-                        data.push(false);
-                    }
-                }
-                '1' => {
-                    ignore = ignore && false;
-                    data.push(true);
-                }
+                '0' => data.push(false),
+                '1' => data.push(true),
                 ' ' => continue,
                 _ => panic!("Invalid character in little endian string"),
             }
         }
-        data.reverse();
+        if ignore_padding {
+            while data.len() > 1 && !data.last().copied().unwrap_or(false) {
+                data.pop();
+            }
+        }
         Self {
             data,
             little_endian: true,
@@ -173,25 +168,25 @@ impl Potentials {
     /// * `Self` - The new Potentials.
     pub fn from_big_endian(big_endian: &str, ignore_padding: bool) -> Self {
         let mut data = Vec::new();
-        let mut ignore = true;
         for c in big_endian.chars() {
             match c {
-                '0' => {
-                    ignore = ignore && true;
-                    if !ignore_padding {
-                        data.push(false);
-                    } else {
-                        if !ignore {
-                            data.push(false);
-                        }
-                    }
-                }
-                '1' => {
-                    ignore = ignore && false;
-                    data.push(true);
-                }
+                '0' => data.push(false),
+                '1' => data.push(true),
                 ' ' => continue,
                 _ => panic!("Invalid character in little endian string"),
+            }
+        }
+        if ignore_padding {
+            let first_one = data.iter().position(|bit| *bit);
+            match first_one {
+                Some(index) if index > 0 => {
+                    data.drain(0..index);
+                }
+                None if data.len() > 1 => {
+                    let remove_count = data.len() - 1;
+                    data.drain(0..remove_count);
+                }
+                _ => {}
             }
         }
         Self {
@@ -606,5 +601,29 @@ mod tests {
     fn test_potentials_from_big_endian_str_02(#[case] raw: String, #[case] data: Vec<Potential>) {
         let potentials: Potentials = Potentials::from_big_endian(&raw, true);
         assert_eq!(potentials.data, data);
+    }
+
+    #[test]
+    fn test_potentials_ignore_padding_preserves_zero() {
+        assert_eq!(
+            Potentials::from_little_endian("0000 0000", true).data,
+            vec![false]
+        );
+        assert_eq!(
+            Potentials::from_big_endian("0000 0000", true).data,
+            vec![false]
+        );
+    }
+
+    #[test]
+    fn test_potentials_ignore_padding_trims_only_high_bits() {
+        assert_eq!(
+            Potentials::from_little_endian("0011 0000", true).data,
+            vec![false, false, true, true]
+        );
+        assert_eq!(
+            Potentials::from_big_endian("0011 0000", true).data,
+            vec![true, true, false, false, false, false]
+        );
     }
 }

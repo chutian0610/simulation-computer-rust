@@ -3,13 +3,13 @@
 //! Each call to `step()` executes one step of the instruction cycle.
 //! After 7 steps, one complete instruction has been fetched and executed.
 
+use crate::control_unit::{ControlSignals, generate_signals};
 use simulation_computer_alu::ALU;
-use simulation_computer_components::bus1::Bus1;
-use crate::control_unit::{generate_signals, ControlSignals};
-use simulation_computer_memory::RAM;
-use simulation_computer_components::stepper::Stepper;
 use simulation_computer_components::Component;
+use simulation_computer_components::bus1::Bus1;
+use simulation_computer_components::stepper::Stepper;
 use simulation_computer_instruction::Instruction;
+use simulation_computer_memory::RAM;
 
 /// The CPU's 4 flag bits: [carry, a_larger, equal, zero].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -201,8 +201,6 @@ impl CPU {
             self.bus = self.r2;
         } else if signals.enable_r3 {
             self.bus = self.r3;
-        } else if signals.enable_bus1 {
-            self.bus = 1;
         } else {
             self.bus = 0;
         }
@@ -210,80 +208,41 @@ impl CPU {
 
     /// Compute the ALU result using the current bus value and TMP or Bus1.
     fn compute_alu(&mut self, signals: &ControlSignals) -> (u8, Flags) {
-        let op_code = Self::potentials_to_u8(&signals.alu_op);
-        let a = self.bus;
-        let b = if signals.enable_bus1 { 1 } else { self.tmp };
-        let carry_in = self.flags.carry;
-
-        let mut result_flags = Flags::default();
-        let result: u8 = match op_code {
-            0 => {
-                // ADD
-                let (sum, overflow) = a.overflowing_add(b);
-                let carry_out = overflow || (carry_in && sum == u8::MAX);
-                result_flags.carry = carry_out;
-                result_flags.zero = sum == 0;
-                // For comparison flags in ADD mode, compare a and b
-                result_flags.equal = a == b;
-                result_flags.a_larger = a > b;
-                sum
-            }
-            1 => {
-                // SHR
-                result_flags.carry = a & 1 == 1;
-                let result = (a >> 1) | if carry_in { 0x80 } else { 0 };
-                result_flags.zero = result == 0;
-                result
-            }
-            2 => {
-                // SHL
-                result_flags.carry = a & 0x80 == 0x80;
-                let result = (a << 1) | if carry_in { 1 } else { 0 };
-                result_flags.zero = result == 0;
-                result
-            }
-            3 => {
-                // NOT
-                let result = !a;
-                result_flags.zero = result == 0;
-                result_flags.equal = a == b;
-                result_flags.a_larger = a > b;
-                result
-            }
-            4 => {
-                // AND
-                let result = a & b;
-                result_flags.zero = result == 0;
-                result_flags.equal = a == b;
-                result_flags.a_larger = a > b;
-                result
-            }
-            5 => {
-                // OR
-                let result = a | b;
-                result_flags.zero = result == 0;
-                result_flags.equal = a == b;
-                result_flags.a_larger = a > b;
-                result
-            }
-            6 => {
-                // XOR
-                let result = a ^ b;
-                result_flags.zero = result == 0;
-                result_flags.equal = a == b;
-                result_flags.a_larger = a > b;
-                result
-            }
-            7 => {
-                // CMP: no bus output, only flags
-                result_flags.equal = a == b;
-                result_flags.a_larger = a > b;
-                0
-            }
-            _ => unreachable!(),
+        let b = if signals.enable_bus1 {
+            self.bus1.set_pin_input(0, &true);
+            self.bus1.update_state();
+            Self::potentials_to_u8(&self.bus1.output())
+        } else {
+            self.bus1.set_pin_input(0, &false);
+            self.bus1.update_state();
+            self.tmp
         };
 
-        (result, result_flags)
+        for (index, bit) in Self::u8_to_potentials(self.bus).into_iter().enumerate() {
+            self.alu.set_pin_input(index, &bit);
+        }
+        for (index, bit) in Self::u8_to_potentials(b).into_iter().enumerate() {
+            self.alu.set_pin_input(8 + index, &bit);
+        }
+        self.alu.set_pin_input(16, &self.flags.carry);
+        for (index, bit) in signals.alu_op.iter().enumerate() {
+            self.alu.set_pin_input(17 + index, bit);
+        }
+        self.alu.update_state();
+
+        let result = Self::potentials_to_u8(
+            &(0..8)
+                .map(|index| self.alu.get_pin_output(index))
+                .collect::<Vec<_>>(),
+        );
+        let flags = Flags {
+            carry: self.alu.get_pin_output(8),
+            equal: self.alu.get_pin_output(9),
+            a_larger: self.alu.get_pin_output(10),
+            zero: self.alu.get_pin_output(11),
+        };
+
+        (result, flags)
     }
 
     /// Update RAM based on control signals.
@@ -353,10 +312,18 @@ impl CPU {
         }
 
         // Set general purpose registers
-        if signals.set_r0 { self.r0 = self.bus; }
-        if signals.set_r1 { self.r1 = self.bus; }
-        if signals.set_r2 { self.r2 = self.bus; }
-        if signals.set_r3 { self.r3 = self.bus; }
+        if signals.set_r0 {
+            self.r0 = self.bus;
+        }
+        if signals.set_r1 {
+            self.r1 = self.bus;
+        }
+        if signals.set_r2 {
+            self.r2 = self.bus;
+        }
+        if signals.set_r3 {
+            self.r3 = self.bus;
+        }
     }
 
     /// Set RAM's internal MAR to the given address.
@@ -429,7 +396,11 @@ mod tests {
         cpu.run_instructions(4);
 
         assert_eq!(cpu.r3, 42, "R3 should be 42 from DATA");
-        assert_eq!(cpu.read_ram(100), 42, "RAM[100] should have R3 stored to it");
+        assert_eq!(
+            cpu.read_ram(100),
+            42,
+            "RAM[100] should have R3 stored to it"
+        );
         assert_eq!(cpu.r2, 42, "R2 should have loaded RAM[100]");
     }
 
@@ -443,7 +414,7 @@ mod tests {
         let mut program = vec![0x20, 5, 0x40, 10];
         program.resize(10, 0); // fill gap
         program.push(0x23); // addr 10: DATA R3
-        program.push(99);   // addr 11: 99
+        program.push(99); // addr 11: 99
         cpu.load_program(0, &program);
 
         // Run: DATA(1) + JMP(1) + DATA(1) = 3 instructions
@@ -464,7 +435,7 @@ mod tests {
         let mut program = vec![0x20, 0, 0xC0, 0x51, 10];
         program.resize(10, 0);
         program.push(0x23); // addr 10: DATA R3
-        program.push(77);   // addr 11: 77
+        program.push(77); // addr 11: 77
         cpu.load_program(0, &program);
 
         // DATA + XOR + JZ + DATA = 4 instructions
@@ -487,5 +458,63 @@ mod tests {
 
         assert_eq!(cpu.r2, 0, "R2 XOR R2 should be 0");
         assert!(cpu.flags.zero, "zero flag should be set");
+    }
+
+    #[test]
+    fn test_cpu_add_uses_carry_in() {
+        let mut cpu = CPU::new();
+        // With an incoming carry, 5 + 0 must produce 6.
+        cpu.write_ram(0, 0x81); // ADD R0, R1
+        cpu.r0 = 5;
+        cpu.r1 = 0;
+        cpu.flags.carry = true;
+        cpu.run_instructions(1);
+
+        assert_eq!(cpu.r1, 6);
+        assert!(!cpu.flags.carry);
+    }
+
+    #[test]
+    fn test_cpu_clear_flags_clears_equal() {
+        let mut cpu = CPU::new();
+        let program = vec![
+            0x20, 1, // DATA R0, 1
+            0x21, 1,    // DATA R1, 1
+            0x81, // ADD R0, R1 => equal flag is set
+            0x60, // CLR FLAGS
+        ];
+        cpu.load_program(0, &program);
+        cpu.run_instructions(4);
+
+        assert_eq!(cpu.flags, Flags::default());
+    }
+
+    #[test]
+    fn test_cpu_cmp_and_shift_publish_comparator_flags() {
+        let mut cpu = CPU::new();
+        let program = vec![
+            0x20, 2, // DATA R0, 2
+            0x21, 1,    // DATA R1, 1
+            0xF1, // CMP R0, R1
+        ];
+        cpu.load_program(0, &program);
+        cpu.run_instructions(3);
+
+        assert!(cpu.flags.a_larger);
+        assert!(!cpu.flags.equal);
+        assert!(cpu.flags.zero);
+
+        let mut cpu = CPU::new();
+        let program = vec![
+            0x20, 0x80, // DATA R0, 0x80
+            0x21, 0x00, // DATA R1, 0
+            0x91, // SHR R0, R1
+        ];
+        cpu.load_program(0, &program);
+        cpu.run_instructions(3);
+
+        assert_eq!(cpu.r1, 0x40);
+        assert!(cpu.flags.a_larger);
+        assert!(!cpu.flags.equal);
     }
 }
