@@ -1,0 +1,49 @@
+crates/components/src/enabler.rs
+  s_5aebb11f2f9f67::t_91bfe2588b2cae 96-102
+crates/alu/src/lib.rs
+  s_5aebb11f2f9f67::t_a693cd275065b0 345-350,358-366,369-370
+  s_5aebb11f2f9f67::t_9a52bc360e97fc 721-725,727-728
+  s_5aebb11f2f9f67::t_6256a3fc4464d1 726
+  s_5aebb11f2f9f67::t_b4aec10e2fc365 720
+crates/memory/src/lib.rs
+  s_5aebb11f2f9f67::t_fbdc3cb756a442 112-114,121-123
+  s_5aebb11f2f9f67::t_1ba595a0a552de 191-198,233-237,268-272,290-293
+  s_5aebb11f2f9f67::t_5d71636ae59cd8 35,49,115-120,128,133
+  s_5aebb11f2f9f67::t_1717f9caa5ef44 294,332-382
+crates/components/src/big_gates.rs
+  s_5aebb11f2f9f67::t_f836ead90a3f6b 326-331
+  s_5aebb11f2f9f67::t_add4b9c1cb1862 93,127-130,155,189-192
+  s_5aebb11f2f9f67::t_8b9a31da75cea7 315-325
+crates/components/src/lib.rs
+  s_5aebb11f2f9f67::t_506d765e3a57ba 48-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "99f79521e09f17c70648a0c54f26e34224541f8e",
+  "prompts": {},
+  "sessions": {
+    "s_5aebb11f2f9f67": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bbf7-50cf-7de3-b7ef-fe62e3cea16a",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1717f9caa5ef44": 15,
+    "t_1ba595a0a552de": 15,
+    "t_506d765e3a57ba": 15,
+    "t_5d71636ae59cd8": 15,
+    "t_6256a3fc4464d1": 15,
+    "t_8b9a31da75cea7": 15,
+    "t_91bfe2588b2cae": 15,
+    "t_9a52bc360e97fc": 15,
+    "t_a693cd275065b0": 15,
+    "t_add4b9c1cb1862": 15,
+    "t_f836ead90a3f6b": 15,
+    "t_fbdc3cb756a442": 15
+  }
+}
