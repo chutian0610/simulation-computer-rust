@@ -61,6 +61,16 @@ impl Component for EncoderN {
     }
 
     fn update_state(&mut self) {
+        let high_inputs = self
+            .input
+            .iter()
+            .filter(|wire| wire.output())
+            .count();
+        assert!(
+            high_inputs <= 1,
+            "EncoderN input must be one-hot"
+        );
+
         for output_bit in 0..self.n_outputs {
             let mut terms = Vec::with_capacity(self.n_inputs);
             for input_index in 0..self.n_inputs {
@@ -402,9 +412,29 @@ mod tests {
     }
 
     #[test]
+    fn test_encoder_n_exhaustive_five_input_one_hot_table() {
+        let mut encoder = EncoderN::new(5);
+        for index in 0usize..5 {
+            let mut input = vec![false; 5];
+            input[index] = true;
+            encoder.input(&input);
+
+            let expected = vec![index & 1 != 0, index & 2 != 0, index & 4 != 0];
+            assert_eq!(encoder.output(), expected);
+        }
+    }
+
+    #[test]
     #[should_panic(expected = "n_inputs must be at least 1")]
     fn test_encoder_n_zero_inputs_is_rejected() {
         let _ = EncoderN::new(0);
+    }
+
+    #[test]
+    #[should_panic(expected = "EncoderN input must be one-hot")]
+    fn test_encoder_n_rejects_multiple_high_inputs() {
+        let mut encoder = EncoderN::new(3);
+        encoder.input(&vec![true, false, true]);
     }
 
     #[test]
@@ -420,6 +450,24 @@ mod tests {
         let mut encoder = PriorityEncoderN::new(4);
         encoder.input(&vec![false, false, false, false]);
         assert_eq!(encoder.output(), vec![false, false, false]);
+    }
+
+    #[test]
+    fn test_priority_encoder_n_exhaustive_single_inputs() {
+        let mut encoder = PriorityEncoderN::new(5);
+        for index in 0usize..5 {
+            let mut input = vec![false; 5];
+            input[index] = true;
+            encoder.input(&input);
+
+            let expected = vec![
+                index & 1 != 0,
+                index & 2 != 0,
+                index & 4 != 0,
+                true,
+            ];
+            assert_eq!(encoder.output(), expected);
+        }
     }
 
     #[test]

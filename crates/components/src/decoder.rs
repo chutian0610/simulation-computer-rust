@@ -301,6 +301,19 @@ mod tests {
     }
 
     #[test]
+    fn test_decoder_n_exhaustive_four_bit_truth_table() {
+        let mut decoder = DecoderN::new(4);
+        for value in 0usize..16 {
+            let input = (0..4).map(|bit| value & (1 << bit) != 0).collect();
+            decoder.input(&input);
+
+            let output = decoder.output();
+            assert_eq!(output.iter().filter(|bit| **bit).count(), 1);
+            assert!(output[value]);
+        }
+    }
+
+    #[test]
     #[should_panic(expected = "n_bits must be at least 1")]
     fn test_decoder_n_zero_bits_is_rejected() {
         let _ = DecoderN::new(0);
