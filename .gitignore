@@ -1,6 +1,11 @@
 # rust
 /target
+
 # macos
 .DS_Store
+
 # vscode
 .vscode
+
+# book
+.book/
