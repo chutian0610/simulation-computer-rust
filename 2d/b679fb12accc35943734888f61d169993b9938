@@ -1,0 +1,27 @@
+crates/components/Cargo.toml
+  s_5aebb11f2f9f67::t_280763a2343f6f 7
+Cargo.lock
+  s_5aebb11f2f9f67::t_2d8e64df795aaf 14-27,34-39,101-119,130-138,166-186,305
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "2db679fb12accc35943734888f61d169993b9938",
+  "prompts": {},
+  "sessions": {
+    "s_5aebb11f2f9f67": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bbf7-50cf-7de3-b7ef-fe62e3cea16a",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1e4abcab248bce": 8,
+    "t_280763a2343f6f": 8,
+    "t_2a48accb3d99f8": 8,
+    "t_9645c63dc4a3eb": 8
+  }
+}
