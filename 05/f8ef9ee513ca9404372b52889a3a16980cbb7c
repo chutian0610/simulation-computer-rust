@@ -1,0 +1,41 @@
+crates/components/src/decoder.rs
+  s_5aebb11f2f9f67::t_3e887de995af58 284-308
+  s_5aebb11f2f9f67::t_d4dba9c0965925 3,5-96
+crates/components/tests/dynamic_nway.rs
+  s_5aebb11f2f9f67::t_dec5cf38c9a620 4-5,15-28
+  s_5aebb11f2f9f67::t_7d447d62abf868 29
+crates/components/src/encoder.rs
+  s_5aebb11f2f9f67::t_8916d6b9aba83e 4-174
+  s_5aebb11f2f9f67::t_1e1c5d504663d3 390-430
+crates/components/src/big_gates.rs
+  s_5aebb11f2f9f67::t_ebc6af9d632279 27-32,134-144
+  s_5aebb11f2f9f67::t_d87dc10bddfee6 270-279
+  s_5aebb11f2f9f67::t_feedc0db5c1804 145
+  s_5aebb11f2f9f67::t_04d5e65d3c952d 269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "05f8ef9ee513ca9404372b52889a3a16980cbb7c",
+  "prompts": {},
+  "sessions": {
+    "s_5aebb11f2f9f67": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bbf7-50cf-7de3-b7ef-fe62e3cea16a",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_1e1c5d504663d3": 21,
+    "t_3e887de995af58": 21,
+    "t_7c5d9f6ebc9f8f": 19,
+    "t_8916d6b9aba83e": 21,
+    "t_d4dba9c0965925": 21,
+    "t_d87dc10bddfee6": 19,
+    "t_dec5cf38c9a620": 21,
+    "t_ebc6af9d632279": 19
+  }
+}
