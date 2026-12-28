@@ -2,82 +2,6 @@ use simulation_computer_circuit::{ANDGate, ORGate, Potential, Wire};
 
 use super::Component;
 
-/// 3-input big AND gates
-#[derive(Debug, Default, Clone)]
-pub struct ANDGate3 {
-    input: [Wire; 3],
-    and_gate: [ANDGate; 2],
-    output: Wire,
-}
-
-impl Component for ANDGate3 {
-    fn get_pin_output(&self, position: usize) -> Potential {
-        assert!(
-            position < self.get_pin_count().1,
-            "position must be less than  {}",
-            self.get_pin_count().1
-        );
-        self.output.output()
-    }
-
-    fn set_pin_input(&mut self, position: usize, value: &Potential) {
-        assert!(
-            position < self.get_pin_count().0,
-            "position must be less than {}",
-            self.get_pin_count().0
-        );
-        self.input[position].input(value);
-    }
-
-    fn update_state(&mut self) {
-        self.and_gate[0].input(&self.input[0].output(), &self.input[1].output());
-        self.and_gate[1].input(&self.and_gate[0].output(), &self.input[2].output());
-        self.output.input(&self.and_gate[1].output());
-    }
-
-    fn get_pin_count(&self) -> (usize, usize) {
-        (3, 1)
-    }
-}
-
-/// 3-input big OR gates
-#[derive(Debug, Default, Clone)]
-pub struct ORGate3 {
-    input: [Wire; 3],
-    or_gate: [ORGate; 2],
-    output: Wire,
-}
-
-impl Component for ORGate3 {
-    fn get_pin_output(&self, position: usize) -> Potential {
-        assert!(
-            position < self.get_pin_count().1,
-            "position must be less than  {}",
-            self.get_pin_count().1
-        );
-        self.output.output()
-    }
-
-    fn set_pin_input(&mut self, position: usize, value: &Potential) {
-        assert!(
-            position < self.get_pin_count().0,
-            "position must be less than {}",
-            self.get_pin_count().0
-        );
-        self.input[position].input(value);
-    }
-
-    fn update_state(&mut self) {
-        self.or_gate[0].input(&self.input[0].output(), &self.input[1].output());
-        self.or_gate[1].input(&self.or_gate[0].output(), &self.input[2].output());
-        self.output.input(&self.or_gate[1].output());
-    }
-
-    fn get_pin_count(&self) -> (usize, usize) {
-        (3, 1)
-    }
-}
-
 /// N way-input big AND gates.
 /// in a traveling wave type circuit structure.
 #[derive(Debug, Clone)]
@@ -97,6 +21,12 @@ impl ANDGateN {
             and_gate: vec![ANDGate::default(); n_way - 1],
             output: Wire::default(),
         }
+    }
+}
+
+impl Default for ANDGateN {
+    fn default() -> Self {
+        Self::new(3)
     }
 }
 
@@ -200,6 +130,18 @@ impl Component for ORGateN {
         self.output.input(&self.or_gate[self.n_way - 2].output());
     }
 }
+
+impl Default for ORGateN {
+    fn default() -> Self {
+        Self::new(3)
+    }
+}
+
+/// Backward-compatible alias for a three-input AND gate.
+pub type ANDGate3 = ANDGateN;
+
+/// Backward-compatible alias for a three-input OR gate.
+pub type ORGate3 = ORGateN;
 
 #[cfg(test)]
 mod tests {
@@ -322,6 +264,17 @@ mod tests {
         let mut or_gate = ORGateN::new(1);
         or_gate.input(&vec![false]);
         assert_eq!(or_gate.output(), vec![false]);
+    }
+
+    #[test]
+    fn test_three_gate_aliases_reuse_dynamic_implementation() {
+        let mut and_gate = ANDGate3::new(4);
+        and_gate.input(&vec![true, true, true, false]);
+        assert_eq!(and_gate.output(), vec![false]);
+
+        let mut or_gate = ORGate3::new(4);
+        or_gate.input(&vec![false, false, false, true]);
+        assert_eq!(or_gate.output(), vec![true]);
     }
 
     #[test]

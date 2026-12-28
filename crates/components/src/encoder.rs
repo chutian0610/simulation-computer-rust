@@ -1,6 +1,177 @@
 use simulation_computer_circuit::{ANDGate, NOTGate, ORGate, Potential, Wire};
 use crate::{Component, big_gates::ORGate3};
 
+use crate::big_gates::ORGateN;
+
+fn encoder_output_bits(n_inputs: usize) -> usize {
+    assert!(n_inputs >= 1, "n_inputs must be at least 1");
+    if n_inputs == 1 {
+        1
+    } else {
+        (usize::BITS - (n_inputs - 1).leading_zeros()) as usize
+    }
+}
+
+/// Generic one-hot encoder.
+///
+/// The input must contain at most one high bit. The output is the little-
+/// endian binary index of that input. For one input, the single output bit is
+/// always zero because the only valid index is zero.
+#[derive(Debug, Clone)]
+pub struct EncoderN {
+    n_inputs: usize,
+    n_outputs: usize,
+    input: Vec<Wire>,
+    or_gates: Vec<ORGateN>,
+    output: Vec<Wire>,
+}
+
+impl EncoderN {
+    pub fn new(n_inputs: usize) -> Self {
+        let n_outputs = encoder_output_bits(n_inputs);
+        Self {
+            n_inputs,
+            n_outputs,
+            input: vec![Wire::default(); n_inputs],
+            or_gates: (0..n_outputs)
+                .map(|_| ORGateN::new(n_inputs))
+                .collect(),
+            output: vec![Wire::default(); n_outputs],
+        }
+    }
+}
+
+impl Component for EncoderN {
+    fn get_pin_output(&self, position: usize) -> Potential {
+        assert!(
+            position < self.get_pin_count().1,
+            "position must be less than {}",
+            self.get_pin_count().1
+        );
+        self.output[position].output()
+    }
+
+    fn set_pin_input(&mut self, position: usize, value: &Potential) {
+        assert!(
+            position < self.get_pin_count().0,
+            "position must be less than {}",
+            self.get_pin_count().0
+        );
+        self.input[position].input(value);
+    }
+
+    fn update_state(&mut self) {
+        for output_bit in 0..self.n_outputs {
+            let mut terms = Vec::with_capacity(self.n_inputs);
+            for input_index in 0..self.n_inputs {
+                let selected = (input_index & (1usize << output_bit)) != 0;
+                terms.push(self.input[input_index].output() && selected);
+            }
+            self.or_gates[output_bit].input(&terms);
+            self.output[output_bit].input(&self.or_gates[output_bit].output()[0]);
+        }
+    }
+
+    fn get_pin_count(&self) -> (usize, usize) {
+        (self.n_inputs, self.n_outputs)
+    }
+}
+
+/// Generic priority encoder.
+///
+/// When multiple inputs are high, the highest input index wins. The last
+/// output pin is `valid`, which is high whenever any input is high.
+#[derive(Debug, Clone)]
+pub struct PriorityEncoderN {
+    n_inputs: usize,
+    n_outputs: usize,
+    input: Vec<Wire>,
+    higher_or_gates: Vec<ORGateN>,
+    not_higher_gates: Vec<NOTGate>,
+    candidate_gates: Vec<ANDGate>,
+    output_or_gates: Vec<ORGateN>,
+    valid_or_gate: ORGateN,
+    output: Vec<Wire>,
+}
+
+impl PriorityEncoderN {
+    pub fn new(n_inputs: usize) -> Self {
+        let n_outputs = encoder_output_bits(n_inputs);
+        Self {
+            n_inputs,
+            n_outputs,
+            input: vec![Wire::default(); n_inputs],
+            higher_or_gates: (0..n_inputs)
+                .map(|_| ORGateN::new(n_inputs))
+                .collect(),
+            not_higher_gates: vec![NOTGate::default(); n_inputs],
+            candidate_gates: vec![ANDGate::default(); n_inputs],
+            output_or_gates: (0..n_outputs)
+                .map(|_| ORGateN::new(n_inputs))
+                .collect(),
+            valid_or_gate: ORGateN::new(n_inputs),
+            output: vec![Wire::default(); n_outputs + 1],
+        }
+    }
+}
+
+impl Component for PriorityEncoderN {
+    fn get_pin_output(&self, position: usize) -> Potential {
+        assert!(
+            position < self.get_pin_count().1,
+            "position must be less than {}",
+            self.get_pin_count().1
+        );
+        self.output[position].output()
+    }
+
+    fn set_pin_input(&mut self, position: usize, value: &Potential) {
+        assert!(
+            position < self.get_pin_count().0,
+            "position must be less than {}",
+            self.get_pin_count().0
+        );
+        self.input[position].input(value);
+    }
+
+    fn update_state(&mut self) {
+        let inputs: Vec<Potential> = self.input.iter().map(Wire::output).collect();
+        self.valid_or_gate.input(&inputs);
+        let valid = self.valid_or_gate.output()[0];
+
+        let mut candidates = vec![false; self.n_inputs];
+        for input_index in 0..self.n_inputs {
+            let mut higher_inputs = vec![false; self.n_inputs];
+            for higher_index in input_index + 1..self.n_inputs {
+                higher_inputs[higher_index] = inputs[higher_index];
+            }
+            self.higher_or_gates[input_index].input(&higher_inputs);
+            self.not_higher_gates[input_index]
+                .input(&self.higher_or_gates[input_index].output()[0]);
+            self.candidate_gates[input_index].input(
+                &inputs[input_index],
+                &self.not_higher_gates[input_index].output(),
+            );
+            candidates[input_index] = self.candidate_gates[input_index].output();
+        }
+
+        for output_bit in 0..self.n_outputs {
+            let mut terms = Vec::with_capacity(self.n_inputs);
+            for input_index in 0..self.n_inputs {
+                let selected = (input_index & (1usize << output_bit)) != 0;
+                terms.push(candidates[input_index] && selected);
+            }
+            self.output_or_gates[output_bit].input(&terms);
+            self.output[output_bit].input(&self.output_or_gates[output_bit].output()[0]);
+        }
+        self.output[self.n_outputs].input(&valid);
+    }
+
+    fn get_pin_count(&self) -> (usize, usize) {
+        (self.n_inputs, self.n_outputs + 1)
+    }
+}
+
 /// 2-1 Simple Encoder.
 ///
 /// # description
@@ -215,6 +386,47 @@ impl Component for PriorityEncoder4_2 {
 mod tests {
     use super::*;
     use rstest::rstest;
+
+    #[test]
+    fn test_encoder_n_three_inputs() {
+        let mut encoder = EncoderN::new(3);
+        encoder.input(&vec![false, false, true]);
+        assert_eq!(encoder.output(), vec![false, true]);
+    }
+
+    #[test]
+    fn test_encoder_n_one_input() {
+        let mut encoder = EncoderN::new(1);
+        encoder.input(&vec![true]);
+        assert_eq!(encoder.output(), vec![false]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_inputs must be at least 1")]
+    fn test_encoder_n_zero_inputs_is_rejected() {
+        let _ = EncoderN::new(0);
+    }
+
+    #[test]
+    fn test_priority_encoder_n_prefers_highest_input() {
+        let mut encoder = PriorityEncoderN::new(5);
+        encoder.input(&vec![true, false, true, true, false]);
+        // Input 3 wins: binary 011, valid = 1.
+        assert_eq!(encoder.output(), vec![true, true, false, true]);
+    }
+
+    #[test]
+    fn test_priority_encoder_n_reports_invalid_input() {
+        let mut encoder = PriorityEncoderN::new(4);
+        encoder.input(&vec![false, false, false, false]);
+        assert_eq!(encoder.output(), vec![false, false, false]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_inputs must be at least 1")]
+    fn test_priority_encoder_n_zero_inputs_is_rejected() {
+        let _ = PriorityEncoderN::new(0);
+    }
 
     #[test]
     fn test_encoder2_1_default() {

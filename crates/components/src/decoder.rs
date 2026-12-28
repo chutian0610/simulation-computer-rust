@@ -1,6 +1,99 @@
 use simulation_computer_circuit::{ANDGate, NOTGate, Potential, Wire};
 use crate::Component;
+use crate::big_gates::ANDGateN;
 use crate::enabler::EnablerN;
+
+fn decoder_output_count(n_bits: usize) -> usize {
+    assert!(n_bits >= 1, "n_bits must be at least 1");
+    assert!(
+        n_bits < usize::BITS as usize,
+        "n_bits is too large for the platform"
+    );
+    1usize << n_bits
+}
+
+/// Generic N-to-2^N decoder.
+///
+/// Input pin 0 is the least-significant address bit. Exactly one output is
+/// high after each update, at the index represented by the input bits.
+#[derive(Debug, Clone)]
+pub struct DecoderN {
+    n_bits: usize,
+    input: Vec<Wire>,
+    not_gates: Vec<NOTGate>,
+    and_gates: Vec<ANDGateN>,
+    output: Vec<Wire>,
+}
+
+impl DecoderN {
+    pub fn new(n_bits: usize) -> Self {
+        let n_outputs = decoder_output_count(n_bits);
+        Self {
+            n_bits,
+            input: vec![Wire::default(); n_bits],
+            not_gates: vec![NOTGate::default(); n_bits],
+            and_gates: (0..n_outputs)
+                .map(|_| ANDGateN::new(n_bits))
+                .collect(),
+            output: vec![Wire::default(); n_outputs],
+        }
+    }
+}
+
+impl Component for DecoderN {
+    fn get_pin_output(&self, position: usize) -> Potential {
+        assert!(
+            position < self.get_pin_count().1,
+            "position must be less than {}",
+            self.get_pin_count().1
+        );
+        self.output[position].output()
+    }
+
+    fn set_pin_input(&mut self, position: usize, value: &Potential) {
+        assert!(
+            position < self.get_pin_count().0,
+            "position must be less than {}",
+            self.get_pin_count().0
+        );
+        self.input[position].input(value);
+    }
+
+    fn update_state(&mut self) {
+        for i in 0..self.n_bits {
+            self.not_gates[i].input(&self.input[i].output());
+        }
+
+        let mut index = 0usize;
+        for i in 0..self.n_bits {
+            if self.input[i].output() {
+                index |= 1usize << i;
+            }
+        }
+
+        for output_index in 0..self.output.len() {
+            let mut terms = Vec::with_capacity(self.n_bits);
+            for bit in 0..self.n_bits {
+                let value = if output_index & (1usize << bit) == 0 {
+                    self.not_gates[bit].output()
+                } else {
+                    self.input[bit].output()
+                };
+                terms.push(value);
+            }
+            self.and_gates[output_index].input(&terms);
+            let selected = self.and_gates[output_index].get_pin_output(0);
+            self.output[output_index].input(&selected);
+        }
+
+        debug_assert!(self.output[index].output());
+    }
+
+    fn get_pin_count(&self) -> (usize, usize) {
+        (self.n_bits, self.output.len())
+    }
+}
+
 /// 1-2 decoder
 ///
 /// | input | output |
@@ -187,6 +280,31 @@ mod tests {
 
     use super::*;
     use rstest::rstest;
+
+    #[test]
+    fn test_decoder_n_three_bits() {
+        let mut decoder = DecoderN::new(3);
+        decoder.input(&vec![true, false, true]);
+
+        let mut expected = vec![false; 8];
+        expected[5] = true;
+        assert_eq!(decoder.output(), expected);
+    }
+
+    #[test]
+    fn test_decoder_n_one_bit() {
+        let mut decoder = DecoderN::new(1);
+        decoder.input(&vec![false]);
+        assert_eq!(decoder.output(), vec![true, false]);
+        decoder.input(&vec![true]);
+        assert_eq!(decoder.output(), vec![false, true]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_bits must be at least 1")]
+    fn test_decoder_n_zero_bits_is_rejected() {
+        let _ = DecoderN::new(0);
+    }
 
     #[test]
     fn test_decoder1_2_default() {
