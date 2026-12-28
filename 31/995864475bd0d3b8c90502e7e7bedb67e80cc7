@@ -1,0 +1,161 @@
+docs/wiki/README.md
+  s_5aebb11f2f9f67::t_ec1aaeb5b04e79 1-10
+  s_5aebb11f2f9f67::t_2ca249ef5e14b3 11
+  s_5aebb11f2f9f67::t_e0d57c553d00b1 12-20
+docs/wiki/05-alu.md
+  s_5aebb11f2f9f67::t_ec1aaeb5b04e79 1-65
+crates/alu/Cargo.toml
+  s_5aebb11f2f9f67::t_1e70b6eafff740 1-11
+docs/wiki/01-bits-and-gates.md
+  s_5aebb11f2f9f67::t_ec1aaeb5b04e79 1-45
+docs/wiki/04-ram.md
+  s_5aebb11f2f9f67::t_f2feef29cc82b4 1-46
+crates/components/src/decoder.rs
+  s_5aebb11f2f9f67::t_27e8e4692feffc 127
+  s_5aebb11f2f9f67::t_c65c99080d7ffc 1-3
+crates/cpu/Cargo.toml
+  s_5aebb11f2f9f67::t_1e70b6eafff740 9-10
+  s_5aebb11f2f9f67::t_4d1871b6da37a4 1-8,11-14
+crates/components/src/enabler.rs
+  s_5aebb11f2f9f67::t_c65c99080d7ffc 1-2
+crates/alu/src/lib.rs
+  s_5aebb11f2f9f67::t_49fade6037ddd3 1-809
+docs/wiki/03-register-and-bus.md
+  s_5aebb11f2f9f67::t_ec1aaeb5b04e79 1-39
+crates/components/src/big_gates.rs
+  s_5aebb11f2f9f67::t_27e8e4692feffc 92,149
+  s_5aebb11f2f9f67::t_34ab8fd80aa296 1
+crates/components/src/clock.rs
+  s_5aebb11f2f9f67::t_27e8e4692feffc 1-105
+crates/components/src/lib.rs
+  s_5aebb11f2f9f67::t_27e8e4692feffc 6-7,13-14
+  s_5aebb11f2f9f67::t_34ab8fd80aa296 3
+crates/components/src/mux.rs
+  s_5aebb11f2f9f67::t_34ab8fd80aa296 28,40
+  s_5aebb11f2f9f67::t_c65c99080d7ffc 1-2
+  s_5aebb11f2f9f67::t_27e8e4692feffc 3-27,29-39,41-108
+crates/instruction/src/lib.rs
+  s_5aebb11f2f9f67::t_27e8e4692feffc 1-275
+crates/memory/Cargo.toml
+  s_5aebb11f2f9f67::t_1e70b6eafff740 1-11
+docs/wiki/06-clock.md
+  s_5aebb11f2f9f67::t_0161b201671902 1-30
+crates/components/src/register.rs
+  s_5aebb11f2f9f67::t_c65c99080d7ffc 1-2
+  s_5aebb11f2f9f67::t_27e8e4692feffc 3-139
+crates/cpu/src/control_unit.rs
+  s_5aebb11f2f9f67::t_34ab8fd80aa296 7
+  s_5aebb11f2f9f67::t_27e8e4692feffc 1-6,8-231
+docs/wiki/08-control-unit.md
+  s_5aebb11f2f9f67::t_0161b201671902 1-43
+crates/memory/src/lib.rs
+  s_5aebb11f2f9f67::t_49fade6037ddd3 1-301
+crates/components/src/encoder.rs
+  s_5aebb11f2f9f67::t_c65c99080d7ffc 1-2
+docs/wiki/02-gate-combinations.md
+  s_5aebb11f2f9f67::t_ec1aaeb5b04e79 1-46
+crates/components/src/bus1.rs
+  s_5aebb11f2f9f67::t_27e8e4692feffc 3-96
+  s_5aebb11f2f9f67::t_c65c99080d7ffc 1-2
+Cargo.toml
+  s_5aebb11f2f9f67::t_1e70b6eafff740 7-8
+  s_5aebb11f2f9f67::t_4d1871b6da37a4 1-6,9-12
+crates/components/Cargo.toml
+  s_5aebb11f2f9f67::t_4d1871b6da37a4 1-10
+docs/wiki/10-io.md
+  s_5aebb11f2f9f67::t_0161b201671902 1-36
+crates/circuit/src/lib.rs
+  s_5aebb11f2f9f67::t_d316cac2a54eb3 9
+crates/components/src/stepper.rs
+  s_5aebb11f2f9f67::t_27e8e4692feffc 1-91
+crates/cpu/src/cpu.rs
+  s_5aebb11f2f9f67::t_49fade6037ddd3 6,9
+  s_5aebb11f2f9f67::t_34ab8fd80aa296 12
+  s_5aebb11f2f9f67::t_c65c99080d7ffc 7,10-11
+  s_5aebb11f2f9f67::t_27e8e4692feffc 1-5,13-491
+  s_5aebb11f2f9f67::t_0c4fcde8a0e853 8
+crates/circuit/Cargo.toml
+  s_5aebb11f2f9f67::t_4d1871b6da37a4 1-7
+crates/components/src/adder.rs
+  s_5aebb11f2f9f67::t_34ab8fd80aa296 366
+  s_5aebb11f2f9f67::t_c65c99080d7ffc 1-2
+  s_5aebb11f2f9f67::t_27e8e4692feffc 172
+docs/wiki/09-instructions.md
+  s_5aebb11f2f9f67::t_0161b201671902 1-52
+AGENTS.md
+  s_5aebb11f2f9f67::t_e0d57c553d00b1 14,18-19,42-43
+  s_5aebb11f2f9f67::t_2ca249ef5e14b3 15-17,20-21,23,32-41,44-48
+  s_5aebb11f2f9f67::t_b1f4e253002d7d 1-13,22,24-31,49-65
+crates/cpu/src/lib.rs
+  s_5aebb11f2f9f67::t_d316cac2a54eb3 1-2
+README.md
+  s_5aebb11f2f9f67::t_2ca249ef5e14b3 8,10-12,22
+  s_5aebb11f2f9f67::t_e0d57c553d00b1 7,13-16
+  s_5aebb11f2f9f67::t_7bd7e50938a348 3-6,9,17-21,23-44,53
+docs/wiki/07-stepper.md
+  s_5aebb11f2f9f67::t_0161b201671902 1-29
+crates/instruction/Cargo.toml
+  s_5aebb11f2f9f67::t_4d1871b6da37a4 1-7
+Cargo.lock
+  s_5aebb11f2f9f67::t_c5fc5b46237f83 217-260,264-265
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "31995864475bd0d3b8c90502e7e7bedb67e80cc7",
+  "prompts": {},
+  "sessions": {
+    "s_5aebb11f2f9f67": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bbf7-50cf-7de3-b7ef-fe62e3cea16a",
+        "model": "zcode/GLM-5.3-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0161b201671902": 4,
+    "t_0841835f80e45e": 4,
+    "t_0af76857dc3d6d": 4,
+    "t_0c4fcde8a0e853": 5,
+    "t_0e75e1a40533d3": 4,
+    "t_163405982aca88": 4,
+    "t_1921775697d6de": 4,
+    "t_1d599a8db07fb7": 4,
+    "t_1e70b6eafff740": 6,
+    "t_24b3c02e3c10c0": 4,
+    "t_27e8e4692feffc": 5,
+    "t_2ca249ef5e14b3": 5,
+    "t_34ab8fd80aa296": 5,
+    "t_3529cc40216c18": 1,
+    "t_379c18abc51024": 4,
+    "t_416e8fdc44bfc9": 4,
+    "t_41eb26808832f4": 6,
+    "t_465d6ea5fb651f": 4,
+    "t_4730b4c2312826": 4,
+    "t_48b6f0bada21d7": 4,
+    "t_49fade6037ddd3": 6,
+    "t_4d1871b6da37a4": 5,
+    "t_6b6c4a08de78c4": 4,
+    "t_72e3eeeab71014": 4,
+    "t_7bd7e50938a348": 4,
+    "t_901281494d6a63": 4,
+    "t_90522b855c604b": 4,
+    "t_9833fcb2b8be22": 4,
+    "t_98c18bc3fa6996": 4,
+    "t_9a76aafaca0ba8": 4,
+    "t_a398b0e61db1fe": 4,
+    "t_a7cc6426b7748b": 4,
+    "t_b1f4e253002d7d": 4,
+    "t_b8d33add3ad7df": 2,
+    "t_c65c99080d7ffc": 5,
+    "t_c7e2e96ee9b792": 4,
+    "t_d316cac2a54eb3": 5,
+    "t_df1aadbacc618e": 5,
+    "t_e0d57c553d00b1": 6,
+    "t_e82fc9574f70fa": 4,
+    "t_ec1aaeb5b04e79": 4,
+    "t_f2feef29cc82b4": 4
+  }
+}
