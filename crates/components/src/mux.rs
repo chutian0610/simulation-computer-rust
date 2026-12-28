@@ -31,6 +31,7 @@ pub struct MuxN {
 
 impl MuxN {
     pub fn new(n_way: usize) -> Self {
+        assert!(n_way >= 1, "n_way must be at least 1");
         Self {
             n_way,
             input: vec![Wire::default(); n_way * 2 + 1],
@@ -104,5 +105,20 @@ mod tests {
         let mut mux = MuxN::new(4);
         mux.input(&vec![true, false, true, false, false, true, true, false, true]);
         assert_eq!(mux.output(), vec![false, true, true, false]);
+    }
+
+    #[test]
+    fn test_mux_one_bit() {
+        let mut mux = MuxN::new(1);
+        mux.input(&vec![true, false, false]);
+        assert_eq!(mux.output(), vec![true]);
+        mux.input(&vec![true, false, true]);
+        assert_eq!(mux.output(), vec![false]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_way must be at least 1")]
+    fn test_mux_zero_bit_is_rejected() {
+        let _ = MuxN::new(0);
     }
 }

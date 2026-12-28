@@ -32,6 +32,7 @@ pub struct RegisterN {
 
 impl RegisterN {
     pub fn new(n_bits: usize) -> Self {
+        assert!(n_bits >= 1, "n_bits must be at least 1");
         Self {
             n_bits,
             input: vec![Wire::default(); n_bits + 2],
@@ -135,5 +136,20 @@ mod tests {
         register.update_state();
         // no data has been set yet, output is all zeros
         assert_eq!(register.output(), vec![false; 8]);
+    }
+
+    #[test]
+    fn test_register_one_bit() {
+        let mut register = RegisterN::new(1);
+        register.input(&vec![true, true, true]);
+        register.set_pin_input(1, &false);
+        register.update_state();
+        assert_eq!(register.output(), vec![true]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_bits must be at least 1")]
+    fn test_register_zero_bit_is_rejected() {
+        let _ = RegisterN::new(0);
     }
 }

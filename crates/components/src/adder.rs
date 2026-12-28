@@ -170,6 +170,7 @@ pub struct RippleCarryAdderN {
 
 impl RippleCarryAdderN {
     pub fn new(n_way: usize) -> Self {
+        assert!(n_way >= 1, "n_way must be at least 1");
         Self {
             n_way,
             input: vec![Wire::default(); 2 * n_way + 1],
@@ -280,7 +281,8 @@ pub struct LookAheadCarryAdderN {
 }
 
 impl LookAheadCarryAdderN {
-    fn new(n_way: usize) -> Self {
+    pub fn new(n_way: usize) -> Self {
+        assert!(n_way >= 1, "n_way must be at least 1");
         Self {
             n_way,
             input: vec![Wire::default(); 2 * n_way + 1],
@@ -468,5 +470,31 @@ mod tests {
         adder_2.input(&i.get_data(true));
         let o = Potentials::from_little_endian(&output, false);
         assert_eq!(adder_2.output(), o.get_data(true));
+    }
+
+    #[test]
+    fn test_ripple_carry_adder_one_bit() {
+        let mut adder = RippleCarryAdderN::new(1);
+        adder.input(&vec![false, true, true]);
+        assert_eq!(adder.output(), vec![false, true]);
+    }
+
+    #[test]
+    fn test_look_ahead_carry_adder_one_bit() {
+        let mut adder = LookAheadCarryAdderN::new(1);
+        adder.input(&vec![false, true, true]);
+        assert_eq!(adder.output(), vec![false, true]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_way must be at least 1")]
+    fn test_ripple_carry_adder_zero_bit_is_rejected() {
+        let _ = RippleCarryAdderN::new(0);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_way must be at least 1")]
+    fn test_look_ahead_carry_adder_zero_bit_is_rejected() {
+        let _ = LookAheadCarryAdderN::new(0);
     }
 }

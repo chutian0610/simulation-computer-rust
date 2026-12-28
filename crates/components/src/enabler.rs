@@ -32,6 +32,7 @@ pub struct EnablerN {
 
 impl EnablerN {
     pub fn new(n_way: usize) -> Self {
+        assert!(n_way >= 1, "n_way must be at least 1");
         Self {
             n_way,
             input: vec![Wire::default(); n_way + 1],
@@ -99,5 +100,18 @@ mod tests {
     fn test_enable_rejects_partial_input() {
         let mut enabler = EnablerN::new(4);
         enabler.input(&vec![true]);
+    }
+
+    #[test]
+    fn test_enable_one_bit() {
+        let mut enabler = EnablerN::new(1);
+        enabler.input(&vec![true, true]);
+        assert_eq!(enabler.output(), vec![true]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_way must be at least 1")]
+    fn test_enable_zero_bit_is_rejected() {
+        let _ = EnablerN::new(0);
     }
 }

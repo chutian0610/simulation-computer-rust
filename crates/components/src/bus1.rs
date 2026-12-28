@@ -25,6 +25,7 @@ pub struct Bus1 {
 
 impl Bus1 {
     pub fn new(n_bits: usize) -> Self {
+        assert!(n_bits >= 1, "n_bits must be at least 1");
         Self {
             n_bits,
             input: [Wire::default(); 1],
@@ -93,5 +94,18 @@ mod tests {
         let mut bus1 = Bus1::new(8);
         bus1.input(&vec![false]);
         assert_eq!(bus1.output(), vec![false; 8]);
+    }
+
+    #[test]
+    fn test_bus1_one_bit() {
+        let mut bus1 = Bus1::new(1);
+        bus1.input(&vec![true]);
+        assert_eq!(bus1.output(), vec![true]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_bits must be at least 1")]
+    fn test_bus1_zero_bit_is_rejected() {
+        let _ = Bus1::new(0);
     }
 }
