@@ -1,0 +1,30 @@
+crates/components/src/decoder.rs
+  s_5aebb11f2f9f67::t_aa3967bda88d7c 304-315
+  s_5aebb11f2f9f67::t_926a1a4e541384 303
+crates/components/src/encoder.rs
+  s_5aebb11f2f9f67::t_aa3967bda88d7c 414-426,433,455-470
+  s_5aebb11f2f9f67::t_f7089213d6a4bb 434-439,471
+  s_5aebb11f2f9f67::t_64e1f45a0bec93 64-73
+  s_5aebb11f2f9f67::t_2beafd135ad3ad 472
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "85b5a3027220773b573d90607c12353efa123c0f",
+  "prompts": {},
+  "sessions": {
+    "s_5aebb11f2f9f67": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bbf7-50cf-7de3-b7ef-fe62e3cea16a",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_64e1f45a0bec93": 23,
+    "t_aa3967bda88d7c": 23,
+    "t_f7089213d6a4bb": 23
+  }
+}
