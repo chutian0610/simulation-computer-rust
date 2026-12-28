@@ -32,6 +32,7 @@ use simulation_computer_components::{register::RegisterN, Component};
 pub struct RAM {
     input: Vec<Wire>,
     mar: RegisterN,
+    prev_set_mem: bool,
     storage: Vec<Vec<bool>>,
     address_and_gates: Vec<Vec<ANDGate>>,
     output: Vec<Wire>,
@@ -45,6 +46,7 @@ impl RAM {
         Self {
             input: vec![Wire::default(); Self::N_BITS + 3],
             mar: RegisterN::new(Self::N_BITS),
+            prev_set_mem: false,
             storage: vec![vec![false; Self::N_BITS]; Self::N_LOCATIONS],
             address_and_gates: vec![vec![ANDGate::default(); Self::N_BITS]; Self::N_LOCATIONS],
             output: vec![Wire::default(); Self::N_BITS],
@@ -107,21 +109,28 @@ impl Component for RAM {
         let set_mem = self.input[Self::N_BITS + 1].output();
         let enable_mem = self.input[Self::N_BITS + 2].output();
 
-        // Update MAR: set bit is input pin N_BITS
-        self.mar.set_pin_input(Self::N_BITS, &set_mar);
-        self.mar.set_pin_input(Self::N_BITS + 1, &true);
-        for (i, bit) in data.iter().enumerate() {
-            self.mar.set_pin_input(i, bit);
+        // set_mar is an explicit address-load pulse. Capture the address here
+        // and leave MAR untouched during ordinary read/write cycles.
+        if set_mar {
+            self.mar.set_pin_input(Self::N_BITS, &set_mar);
+            self.mar.set_pin_input(Self::N_BITS + 1, &true);
+            for (i, bit) in data.iter().enumerate() {
+                self.mar.set_pin_input(i, bit);
+            }
+            self.mar.update_state();
+
+            self.mar.set_pin_input(Self::N_BITS, &false);
+            self.mar.update_state();
         }
-        self.mar.update_state();
 
         // Capture data into selected location when set_mem is high
         let index = self.mar_to_index();
-        if set_mem {
+        if self.prev_set_mem && !set_mem {
             for i in 0..Self::N_BITS {
                 self.storage[index][i] = data[i];
             }
         }
+        self.prev_set_mem = set_mem;
 
         // Enable selected location onto output when enable_mem is high
         for i in 0..Self::N_BITS {
@@ -179,7 +188,14 @@ mod tests {
         input.push(false); // enable = 0
         ram.input(&input);
 
-        // Step 4: read from address 5 (MAR still points to 5)
+        // Step 4: lower set_mem while keeping the data stable.
+        let mut input = bits_to_potentials(value);
+        input.push(false); // set_mar = 0
+        input.push(false); // set_mem = 0
+        input.push(false); // enable = 0
+        ram.input(&input);
+
+        // Step 5: read from address 5 (MAR still points to 5)
         let mut input = bits_to_potentials(0x00);
         input.push(false); // set_mar = 0
         input.push(false); // set_mem = 0
@@ -214,6 +230,11 @@ mod tests {
         input.push(true);
         input.push(false);
         ram.input(&input);
+        let mut input = bits_to_potentials(value);
+        input.push(false);
+        input.push(false);
+        input.push(false);
+        ram.input(&input);
 
         // Try to read with enable = 0 → output should be all zeros
         let mut input = bits_to_potentials(0x00);
@@ -244,6 +265,11 @@ mod tests {
         input.push(true);
         input.push(false);
         ram.input(&input);
+        let mut input = bits_to_potentials(0x11u8);
+        input.push(false);
+        input.push(false);
+        input.push(false);
+        ram.input(&input);
 
         // Write 0x22 to address 200
         let mut input = bits_to_potentials(200u8);
@@ -259,6 +285,11 @@ mod tests {
         let mut input = bits_to_potentials(0x22u8);
         input.push(false);
         input.push(true);
+        input.push(false);
+        ram.input(&input);
+        let mut input = bits_to_potentials(0x22u8);
+        input.push(false);
+        input.push(false);
         input.push(false);
         ram.input(&input);
 
@@ -297,5 +328,56 @@ mod tests {
         input.push(true);
         ram.input(&input);
         assert_eq!(potentials_to_bits(&ram.output()), 0x22);
+    }
+
+    #[test]
+    fn test_ram_set_mem_captures_on_falling_edge() {
+        let mut ram = RAM::new();
+        let address = 7u8;
+
+        let mut input = bits_to_potentials(address);
+        input.extend([true, false, false]);
+        ram.input(&input);
+        let mut input = bits_to_potentials(address);
+        input.extend([false, false, false]);
+        ram.input(&input);
+
+        let mut input = bits_to_potentials(0x11);
+        input.extend([false, true, false]);
+        ram.input(&input);
+        let mut input = bits_to_potentials(0x11);
+        input.extend([false, false, false]);
+        ram.input(&input);
+
+        // Changing the data while set_mem remains high must not write yet.
+        let mut input = bits_to_potentials(0xAA);
+        input.extend([false, true, true]);
+        ram.input(&input);
+        assert_eq!(potentials_to_bits(&ram.output()), 0x11);
+
+        // The new value is captured when set_mem falls.
+        let mut input = bits_to_potentials(0xBB);
+        input.extend([false, false, false]);
+        ram.input(&input);
+        let mut input = bits_to_potentials(0);
+        input.extend([false, false, true]);
+        ram.input(&input);
+        assert_eq!(potentials_to_bits(&ram.output()), 0xBB);
+    }
+
+    #[test]
+    fn test_ram_read_does_not_overwrite_mar() {
+        let mut ram = RAM::new();
+        let address = 9u8;
+
+        let mut input = bits_to_potentials(address);
+        input.extend([true, false, false]);
+        ram.input(&input);
+
+        // A read cycle lowers set_mar but must leave the address register intact.
+        let mut input = bits_to_potentials(0);
+        input.extend([false, false, true]);
+        ram.input(&input);
+        assert_eq!(ram.mar_address(), address);
     }
 }

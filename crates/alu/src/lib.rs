@@ -342,11 +342,12 @@ impl Component for XorerN {
             self.not_b_gates[i].input(&b);
         }
 
-        // Comparator chain from MSB (bit n-1) down to LSB (bit 0)
-        // equal_so_far tracks if all bits so far (from MSB down to current) are equal
-        // a_larger_so_far tracks if a was larger at some higher bit position
-        let mut equal_so_far: Option<Potential> = None;
-        let mut a_larger_so_far: Option<Potential> = None;
+        // Comparator chain from MSB (bit n-1) down to LSB (bit 0).
+        // The gate chains retain the same structure as the book's comparator:
+        // equal bits are accumulated from the most-significant side, while a
+        // larger candidate is accepted only when all higher bits were equal.
+        let mut equal_so_far = true;
+        let mut a_larger_so_far = false;
 
         for i in (0..self.n_bits).rev() {
             let equal_bit = self.not_gates[i].output();
@@ -354,24 +355,19 @@ impl Component for XorerN {
             let not_b = self.not_b_gates[i].output();
             let a_larger_bit = a && not_b;
 
-            match (equal_so_far, a_larger_so_far) {
-                (None, None) => {
-                    equal_so_far = Some(equal_bit);
-                    a_larger_so_far = Some(a_larger_bit);
-                }
-                (Some(eq), Some(lg)) => {
-                    let new_eq = eq && equal_bit;
-                    let larger_here = eq && a_larger_bit;
-                    let new_lg = lg || larger_here;
-                    equal_so_far = Some(new_eq);
-                    a_larger_so_far = Some(new_lg);
-                }
-                _ => unreachable!(),
-            }
+            self.and_larger_gates[i].input(&equal_so_far, &a_larger_bit);
+            self.or_larger_gates[i].input(
+                &a_larger_so_far,
+                &self.and_larger_gates[i].output(),
+            );
+            a_larger_so_far = self.or_larger_gates[i].output();
+
+            self.and_equal_gates[i].input(&equal_so_far, &equal_bit);
+            equal_so_far = self.and_equal_gates[i].output();
         }
 
-        self.output[self.n_bits].input(&equal_so_far.unwrap_or(true));
-        self.output[self.n_bits + 1].input(&a_larger_so_far.unwrap_or(false));
+        self.output[self.n_bits].input(&equal_so_far);
+        self.output[self.n_bits + 1].input(&a_larger_so_far);
     }
 }
 
@@ -719,6 +715,15 @@ mod tests {
         assert_eq!(potentials_to_bits(&result[0..8]), 0x00);
         assert_eq!(result[8], true); // carry out
         assert_eq!(result[11], true); // zero flag
+    }
+
+    #[test]
+    fn test_alu_supports_one_bit_width() {
+        let mut alu = ALU::new(1);
+        alu.input(&vec![true, false, false, false, false, false]);
+        let result = alu.output();
+        assert_eq!(result[0], true);
+        assert!(!result[1]);
     }
 
     #[test]

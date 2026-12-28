@@ -45,7 +45,11 @@ pub trait Component {
     /// # Arguments
     /// * `vec` - A reference to a vector of potential values.
     fn prepare_input(&mut self, vec: &Vec<Potential>) {
-        assert!(vec.len() <= self.get_pin_count().0);
+        assert_eq!(
+            vec.len(),
+            self.get_pin_count().0,
+            "input length must equal pin count"
+        );
         for i in 0..vec.len() {
             self.set_pin_input(i, &vec[i]);
         }

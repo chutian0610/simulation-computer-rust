@@ -90,6 +90,7 @@ pub struct ANDGateN {
 
 impl ANDGateN {
     pub fn new(n_way: usize) -> Self {
+        assert!(n_way >= 1, "n_way must be at least 1");
         Self {
             n_way,
             input: vec![Wire::default(); n_way],
@@ -123,6 +124,10 @@ impl Component for ANDGateN {
     }
 
     fn update_state(&mut self) {
+        if self.n_way == 1 {
+            self.output.input(&self.input[0].output());
+            return;
+        }
         self.and_gate[0].input(&self.input[0].output(), &self.input[1].output());
         {}
         for i in 1..self.n_way - 1 {
@@ -147,6 +152,7 @@ pub struct ORGateN {
 
 impl ORGateN {
     pub fn new(n_way: usize) -> Self {
+        assert!(n_way >= 1, "n_way must be at least 1");
         Self {
             n_way,
             input: vec![Wire::default(); n_way],
@@ -180,6 +186,10 @@ impl Component for ORGateN {
     }
 
     fn update_state(&mut self) {
+        if self.n_way == 1 {
+            self.output.input(&self.input[0].output());
+            return;
+        }
         self.or_gate[0].input(&self.input[0].output(), &self.input[1].output());
         for i in 1..self.n_way - 1 {
             // use tmp variable avoid borrow problem
@@ -301,5 +311,22 @@ mod tests {
         or_gate_3.input(&vec![a, b, c]);
         or_gate_3.update_state();
         assert_eq!(or_gate_3.output(), vec![d]);
+    }
+
+    #[test]
+    fn test_one_input_big_gates() {
+        let mut and_gate = ANDGateN::new(1);
+        and_gate.input(&vec![true]);
+        assert_eq!(and_gate.output(), vec![true]);
+
+        let mut or_gate = ORGateN::new(1);
+        or_gate.input(&vec![false]);
+        assert_eq!(or_gate.output(), vec![false]);
+    }
+
+    #[test]
+    #[should_panic(expected = "n_way must be at least 1")]
+    fn test_zero_input_big_gate_is_rejected() {
+        let _ = ANDGateN::new(0);
     }
 }

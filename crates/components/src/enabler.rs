@@ -93,4 +93,11 @@ mod tests {
         enabler.input(&vec![true, false, false, true, false]);
         assert_eq!(enabler.output(), vec![false, false, false, false]);
     }
+
+    #[test]
+    #[should_panic(expected = "input length must equal pin count")]
+    fn test_enable_rejects_partial_input() {
+        let mut enabler = EnablerN::new(4);
+        enabler.input(&vec![true]);
+    }
 }
