@@ -1,6 +1,6 @@
 # 控制单元（Control Unit）
 
-> 对应模块：`src/component/control_unit.rs`
+> 对应模块：`crates/cpu/src/control_unit.rs`
 
 ## 原理
 
@@ -15,6 +15,8 @@
 - RAM 的 set_mar、set_mem、enable
 - ALU 的 3 位操作码
 - Bus1 的 enable
+
+![控制单元的接线板](images/control/control-section-start.jpg)
 
 ## 取指阶段（步骤 1-3）
 

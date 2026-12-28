@@ -1,6 +1,6 @@
 # 指令集
 
-> 对应模块：`src/instruction.rs`
+> 对应模块：`crates/instruction/src/lib.rs`
 
 ## 指令编码
 
@@ -15,6 +15,8 @@
 | 1     | ALU 操作码 | Reg A   | Reg B    |
 
 操作码：000=ADD, 001=SHR, 010=SHL, 011=NOT, 100=AND, 101=OR, 110=XOR, 111=CMP
+
+![ALU 指令编码](images/instructions/alu-instruction-code.jpg)
 
 ### 非 ALU 指令（bit 7 = 0）
 

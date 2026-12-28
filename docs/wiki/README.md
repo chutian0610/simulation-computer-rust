@@ -4,6 +4,16 @@
 
 > blog 文章从 wiki 内容产出后发布到外部 hugo-blog 项目，不放入本仓库。
 
+## 插图说明
+
+`images/` 下的插图均从 `.book/But How Do It Know?` 原书 PDF 中提取，按章节归类并重新命名（原书为 J. Clark Scott 著，© 2009）。提取方式：
+
+```bash
+pdfimages -all -p ".book/But How Do It Know - The Basic Principles of Computers for Everyone.pdf" docs/wiki/images/raw/img
+```
+
+图片仅用于技术说明与教学目的，版权归原作者所有。
+
 ## 目录
 
 | 章节 | 主题 | 对应模块 | 状态 |

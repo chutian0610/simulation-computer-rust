@@ -1,6 +1,6 @@
 # 随机存储器（RAM）
 
-> 对应模块：`src/component/ram.rs`
+> 对应模块：`crates/memory/src/lib.rs`
 
 ## 结构
 
@@ -14,6 +14,10 @@
 1. 行信号 AND 列信号 → 选中信号
 2. 选中信号 AND 全局 set → 该寄存器的 set
 3. 选中信号 AND 全局 enable → 该寄存器的 enable
+
+![RAM 网格](images/ram/ram-grid.jpg)
+
+![放大的交叉点](images/ram/ram-cell-detail.jpg)
 
 ## MAR（Memory Address Register）
 
@@ -29,6 +33,8 @@ RAM 有三个控制位：
 | `set_mem` | 将总线上的 8 位数据写入 MAR 选中的存储位置 |
 | `enable` | 将 MAR 选中的存储位置的数据输出到总线 |
 
+![简化的 RAM 与 MAR](images/ram/ram-simplified.jpg)
+
 ## 读写流程
 
 ### 写入
@@ -40,6 +46,8 @@ RAM 有三个控制位：
 
 1. 将地址放到总线 → 触发 `set_mar`
 2. 触发 `enable` → 数据出现在总线上
+
+![更大的 RAM](images/ram/ram-65536-grid.jpg)
 
 ## 本项目的实现说明
 

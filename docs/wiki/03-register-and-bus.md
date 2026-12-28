@@ -1,6 +1,6 @@
 # 寄存器与总线
 
-> 对应模块：`src/component/register.rs`、`src/component/bus1.rs`
+> 对应模块：`crates/components/src/register.rs`、`crates/components/src/bus1.rs`
 
 ## 寄存器（Register）
 
@@ -15,7 +15,11 @@
 
 这种设计使得多个寄存器可以共享同一条总线——同一时刻只有一个寄存器的 enable 为高，它的数据就可以被送到总线上。
 
-对应模块：`src/component/register.rs` 中的 `RegisterN`
+![寄存器](images/register/register-set-bit.jpg)
+
+![寄存器的两种画法](images/register/register-boxes.jpg)
+
+对应模块：`crates/components/src/register.rs` 中的 `RegisterN`
 
 ## 总线（Bus）
 
@@ -29,6 +33,10 @@
 
 总线的核心规则：**同一时刻只能有一个寄存器的 enable 为高**（否则会发生数据冲突）。
 
+![总线与多个寄存器](images/register/bus-with-registers.jpg)
+
+![通过总线复制数据](images/register/bus-copy.jpg)
+
 ### Bus 1
 
 Bus 1 是一个特殊部件：当使能时，它在总线上放置二进制数 `00000001`。它主要用于：
@@ -36,4 +44,4 @@ Bus 1 是一个特殊部件：当使能时，它在总线上放置二进制数 `
 - 每次取指令后对 IAR（指令地址寄存器）加 1
 - 清除标志位指令
 
-对应模块：`src/component/bus1.rs` 中的 `Bus1`
+对应模块：`crates/components/src/bus1.rs` 中的 `Bus1`

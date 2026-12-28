@@ -1,6 +1,6 @@
 # 位与门电路
 
-> 对应模块：`src/circuit/`
+> 对应模块：`crates/circuit/src/lib.rs`
 
 ## 位（Bit）
 
@@ -11,6 +11,8 @@
 ## 门电路（Gates）
 
 门电路接收一个或多个位的输入，产生一个位的输出。所有门电路都可以用最基础的 **NAND 门**构建。
+
+![NAND 门](images/gates/nand-gate.jpg)
 
 ### NAND 门
 
@@ -23,6 +25,8 @@ NAND（Not-AND）是最基础的门：只有当两个输入**都**为高时，�
 | 1 | 0 | 1    |
 | 1 | 1 | 0    |
 
+![NAND 真值表](images/gates/nand-truth-table.jpg)
+
 ### AND、OR、NOT、XOR
 
 从 NAND 门可以组合出其他所有门：
@@ -31,6 +35,14 @@ NAND（Not-AND）是最基础的门：只有当两个输入**都**为高时，�
 - **AND**：NAND + NOT → 输出 = A AND B
 - **OR**：两个 NOT + NAND → 输出 = A OR B
 - **XOR**：五个 NAND 门组合 → 输出 = A XOR B（仅当输入不同时为高）
+
+![NOT 门](images/gates/not-gate.jpg)
+
+![AND 门](images/gates/and-gate.jpg)
+
+![OR 门](images/gates/or-gate.jpg)
+
+![XOR 门](images/gates/xor-gate.jpg)
 
 在书中，一旦用 NAND 门构建了这些基础门电路，后续所有组件都用 AND、OR、NOT、XOR 来描述，而不再直接提及 NAND。
 

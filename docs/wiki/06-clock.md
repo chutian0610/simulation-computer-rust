@@ -1,12 +1,14 @@
 # 时钟（Clock）
 
-> 对应模块：`src/component/clock.rs`
+> 对应模块：`crates/components/src/clock.rs`
 
 ## 原理
 
 书中的时钟由一个 NOT 门构建——把 NOT 门的输出接回它自己的输入。如果输出为高，NOT 门会将其变为低，然后又变回高，如此往复。
 
 这个简单的电路产生了计算机的心跳：一个以固定频率在高/低之间交替的信号。整个 CPU 中所有的数据传输都由这个信号控制节奏。
+
+![NOT 门自反馈构成时钟](images/clock/clock-not-feedback.jpg)
 
 ## 时序信号
 
@@ -25,6 +27,12 @@
 
 如果 set 在 enable 之前关闭，寄存器可能捕获到不稳定的数据。clk_e 和 clk_s 的时序设计正是为了避免这个问题。
 
+![由 clk 和延迟 clk_d 产生 clk_e / clk_s](images/clock/clk-e-clk-s-gates.jpg)
+
+![clk_e 与 clk_s 的波形](images/clock/clk-e-clk-s-waveform.jpg)
+
 ## 本项目的实现
 
 书中用 NOT 门 + 延迟线构建时钟。本项目用 `Clock` 结构体模拟——每次调用 `tick()` 状态翻转一次，`cycle()` 完成一个完整的开/关周期。`clk_e()` 和 `clk_s()` 返回互补的信号。
+
+![时钟方框图](images/clock/clock-block.jpg)

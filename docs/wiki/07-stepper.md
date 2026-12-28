@@ -1,12 +1,14 @@
 # 步进器（Stepper）
 
-> 对应模块：`src/component/stepper.rs`
+> 对应模块：`crates/components/src/stepper.rs`
 
 ## 原理
 
 CPU 完成一条指令需要多个时钟周期。步进器的作用是产生一系列按顺序打开的控制信号，每个信号对应一个时钟周期。
 
 书中的步进器由一串存储位（memory bits）构建，每个存储位的输出连接到下一个的输入。当时钟脉冲到来时，"高"信号像接力棒一样沿着链条传递。
+
+![步进器方框图](images/stepper/stepper-block.jpg)
 
 ## 七步指令周期
 
@@ -27,3 +29,7 @@ CPU 完成一条指令需要多个时钟周期。步进器的作用是产生一�
 ## 自动重置
 
 步骤 7 的唯一作用是将步进器重置回步骤 1，开始下一条指令的取指周期。这通过将步骤 7 的信号连接到步进器的 reset 输入实现。
+
+![步进器时序](images/stepper/stepper-timing.jpg)
+
+![步进器的存储位链](images/stepper/stepper-memory-bits.jpg)
