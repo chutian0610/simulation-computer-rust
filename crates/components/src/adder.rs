@@ -1,7 +1,5 @@
-use crate::{
-    circuit::{ANDGate, ORGate, Potential, Wire, XORGate},
-    component::Component,
-};
+use simulation_computer_circuit::{ANDGate, ORGate, Potential, Wire, XORGate};
+use crate::Component;
 
 /// a half adder in circuite.
 /// the input is 2 bits, and the output is 2 bits.
@@ -171,7 +169,7 @@ pub struct RippleCarryAdderN {
 }
 
 impl RippleCarryAdderN {
-    fn new(n_way: usize) -> Self {
+    pub fn new(n_way: usize) -> Self {
         Self {
             n_way,
             input: vec![Wire::default(); 2 * n_way + 1],
@@ -365,7 +363,7 @@ impl Component for LookAheadCarryAdderN {
 
 #[cfg(test)]
 mod tests {
-    use crate::circuit::Potentials;
+    use simulation_computer_circuit::Potentials;
 
     use super::*;
     use rstest::rstest;

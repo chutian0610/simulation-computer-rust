@@ -1,0 +1,14 @@
+[package]
+name = "simulation-computer-cpu"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+simulation-computer-circuit = { path = "../circuit" }
+simulation-computer-components = { path = "../components" }
+simulation-computer-alu = { path = "../alu" }
+simulation-computer-memory = { path = "../memory" }
+simulation-computer-instruction = { path = "../instruction" }
+
+[dev-dependencies]
+rstest.workspace = true

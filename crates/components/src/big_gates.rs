@@ -1,4 +1,4 @@
-use crate::circuit::{ANDGate, ORGate, Potential, Wire};
+use simulation_computer_circuit::{ANDGate, ORGate, Potential, Wire};
 
 use super::Component;
 
@@ -89,7 +89,7 @@ pub struct ANDGateN {
 }
 
 impl ANDGateN {
-    fn new(n_way: usize) -> Self {
+    pub fn new(n_way: usize) -> Self {
         Self {
             n_way,
             input: vec![Wire::default(); n_way],
@@ -146,7 +146,7 @@ pub struct ORGateN {
 }
 
 impl ORGateN {
-    fn new(n_way: usize) -> Self {
+    pub fn new(n_way: usize) -> Self {
         Self {
             n_way,
             input: vec![Wire::default(); n_way],

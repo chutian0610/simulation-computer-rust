@@ -1,8 +1,6 @@
-use crate::{
-    circuit::{ANDGate, NOTGate, Potential, Wire},
-    component::Component,
-    component::enabler::EnablerN,
-};
+use simulation_computer_circuit::{ANDGate, NOTGate, Potential, Wire};
+use crate::Component;
+use crate::enabler::EnablerN;
 /// 1-2 decoder
 ///
 /// | input | output |
@@ -126,7 +124,7 @@ pub struct Decoder3_8 {
 }
 
 impl Decoder3_8 {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             input: [Wire::default(); 3],
             output: [Wire::default(); 8],

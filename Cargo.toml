@@ -1,15 +1,13 @@
-[package]
-name = "simulation-computer-rust"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+resolver = "2"
+members = [
+    "crates/circuit",
+    "crates/instruction",
+    "crates/components",
+    "crates/alu",
+    "crates/memory",
+    "crates/cpu",
+]
 
-[dependencies]
-aquamarine = "0.6.0"
-
-[dev-dependencies]
+[workspace.dependencies]
 rstest = "0.25.0"
-
-
-[lib]
-name = "simulation_computer_rust"
-path = "src/lib.rs"

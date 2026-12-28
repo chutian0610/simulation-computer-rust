@@ -1,0 +1,139 @@
+use simulation_computer_circuit::{ANDGate, Potential, Wire};
+use crate::Component;
+
+/// An n-bit register with set and enable control bits.
+///
+/// ```ascii
+///           data[0..n]
+///              │
+///        ┌─────┴─────┐
+///  set───┤  Register  ├─── data[0..n]
+/// enable─┤            │
+///        └────────────┘
+/// ```
+///
+/// # input
+/// the first n bits are the data input,
+/// bit n is the set control bit (when set goes from high to low, data is captured),
+/// bit n+1 is the enable control bit.
+///
+/// # output
+/// if enable is high, the output is the stored data.
+/// if enable is low, the output is all zeros.
+#[derive(Debug, Clone)]
+pub struct RegisterN {
+    n_bits: usize,
+    input: Vec<Wire>,
+    stored: Vec<bool>,
+    prev_set: bool,
+    and_gates: Vec<ANDGate>,
+    output: Vec<Wire>,
+}
+
+impl RegisterN {
+    pub fn new(n_bits: usize) -> Self {
+        Self {
+            n_bits,
+            input: vec![Wire::default(); n_bits + 2],
+            stored: vec![false; n_bits],
+            prev_set: false,
+            and_gates: vec![ANDGate::default(); n_bits],
+            output: vec![Wire::default(); n_bits],
+        }
+    }
+}
+
+impl Component for RegisterN {
+    fn get_pin_count(&self) -> (usize, usize) {
+        (self.n_bits + 2, self.n_bits)
+    }
+
+    fn set_pin_input(&mut self, position: usize, value: &Potential) {
+        assert!(
+            position < self.get_pin_count().0,
+            "position must be less than {}",
+            self.get_pin_count().0
+        );
+        self.input[position].input(value);
+    }
+
+    fn get_pin_output(&self, position: usize) -> Potential {
+        assert!(
+            position < self.get_pin_count().1,
+            "position must be less than {}",
+            self.get_pin_count().1
+        );
+        self.output[position].output()
+    }
+
+    fn update_state(&mut self) {
+        let set = self.input[self.n_bits].output();
+        let enable = self.input[self.n_bits + 1].output();
+
+        if self.prev_set && !set {
+            for i in 0..self.n_bits {
+                self.stored[i] = self.input[i].output();
+            }
+        }
+        self.prev_set = set;
+
+        for i in 0..self.n_bits {
+            self.and_gates[i].input(&self.stored[i], &enable);
+            self.output[i].input(&self.and_gates[i].output());
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_register_default() {
+        let register = RegisterN::new(8);
+        assert_eq!(register.output(), vec![false; 8]);
+    }
+
+    #[test]
+    fn test_register_set_and_enable() {
+        let mut register = RegisterN::new(8);
+        let data = vec![true, false, true, false, true, false, true, false];
+        let mut input = data.clone();
+        input.push(true); // set
+        input.push(true); // enable
+        register.input(&input);
+        register.update_state();
+
+        // set goes low, data is captured
+        register.set_pin_input(8, &false);
+        register.update_state();
+        register.set_pin_input(9, &true); // enable
+        register.update_state();
+        assert_eq!(register.output(), data);
+    }
+
+    #[test]
+    fn test_register_set_without_enable() {
+        let mut register = RegisterN::new(8);
+        let data = vec![true, false, true, false, true, false, true, false];
+        let mut input = data.clone();
+        input.push(true); // set
+        input.push(false); // no enable
+        register.input(&input);
+        register.update_state();
+
+        register.set_pin_input(8, &false); // set goes low
+        register.update_state();
+        // output is all zeros because enable is off
+        assert_eq!(register.output(), vec![false; 8]);
+    }
+
+    #[test]
+    fn test_register_enable_without_set() {
+        let mut register = RegisterN::new(8);
+        register.set_pin_input(9, &true); // enable
+        register.update_state();
+        // no data has been set yet, output is all zeros
+        assert_eq!(register.output(), vec![false; 8]);
+    }
+}

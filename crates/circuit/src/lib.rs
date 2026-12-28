@@ -6,7 +6,7 @@
 //! # Examples
 //!
 //! ```rust
-//! use simulation_computer_rust::circuit::{ANDGate, ORGate, NOTGate, Wire};
+//! use simulation_computer_circuit::{ANDGate, ORGate, NOTGate, Wire};
 //!
 //! let mut and_gate = ANDGate::default();
 //! let mut or_gate = ORGate::default();

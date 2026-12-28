@@ -1,7 +1,5 @@
-use crate::{
-    circuit::{ANDGate, NOTGate, ORGate, Potential, Wire},
-    component::{Component, big_gates::ORGate3},
-};
+use simulation_computer_circuit::{ANDGate, NOTGate, ORGate, Potential, Wire};
+use crate::{Component, big_gates::ORGate3};
 
 /// 2-1 Simple Encoder.
 ///

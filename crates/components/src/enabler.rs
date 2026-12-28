@@ -1,7 +1,5 @@
-use crate::{
-    circuit::{ANDGate, Potential, Wire},
-    component::Component,
-};
+use simulation_computer_circuit::{ANDGate, Potential, Wire};
+use crate::Component;
 
 /// a n-way enabler in circuit.
 /// the input is n+1 bits, and the output is n bits.
