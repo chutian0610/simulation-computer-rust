@@ -1,0 +1,54 @@
+docs/wiki/01-bits-and-gates.md
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 15-16,28-29,39-45
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3
+  s_5aebb11f2f9f67::t_c0d4662d447320 46
+docs/wiki/08-control-unit.md
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 19
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3
+  s_5aebb11f2f9f67::t_5cbcb87d2b2834 20
+docs/wiki/03-register-and-bus.md
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3,22,47
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 18-21,36-38
+  s_5aebb11f2f9f67::t_943c6e6e12db1b 39
+docs/wiki/06-clock.md
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 11-12,30-33,37-38
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3
+docs/wiki/04-ram.md
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 18-21,36-37,50
+  s_5aebb11f2f9f67::t_37116490f00adb 51
+docs/wiki/10-io.md
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 17-20
+docs/wiki/02-gate-combinations.md
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3,30,44,50,56
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 13-14,19-20,28,40-42
+  s_5aebb11f2f9f67::t_0ed821fb549cb9 29,43
+docs/wiki/07-stepper.md
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 11-12,32-35
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3
+docs/wiki/05-alu.md
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 16-19,39-40,58-59,74-75
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3
+docs/wiki/09-instructions.md
+  s_5aebb11f2f9f67::t_9645c63dc4a3eb 19
+  s_5aebb11f2f9f67::t_2a48accb3d99f8 3
+  s_5aebb11f2f9f67::t_53f9163839b6ce 20
+docs/wiki/README.md
+  s_5aebb11f2f9f67::t_1e4abcab248bce 7-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "efb732db73cc19be01df8437fe0d836d65fc3c48",
+  "prompts": {},
+  "sessions": {
+    "s_5aebb11f2f9f67": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bbf7-50cf-7de3-b7ef-fe62e3cea16a",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  }
+}
