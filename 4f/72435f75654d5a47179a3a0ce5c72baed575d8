@@ -1,0 +1,38 @@
+crates/components/src/mux.rs
+  s_5aebb11f2f9f67::t_b4a20662ca87c4 34,109-123
+crates/components/src/adder.rs
+  s_5aebb11f2f9f67::t_8ba327bbaf597a 474-499
+  s_5aebb11f2f9f67::t_0d4f0f621ea8bb 173,285
+  s_5aebb11f2f9f67::t_e1d268ed3cb73b 284
+crates/components/src/register.rs
+  s_5aebb11f2f9f67::t_b4a20662ca87c4 35,140-154
+crates/components/tests/dynamic_nway.rs
+  s_5aebb11f2f9f67::t_69811bb79a662c 1-12
+crates/components/src/bus1.rs
+  s_5aebb11f2f9f67::t_b4a20662ca87c4 28,98-110
+crates/components/src/enabler.rs
+  s_5aebb11f2f9f67::t_b4a20662ca87c4 35,104-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "4f72435f75654d5a47179a3a0ce5c72baed575d8",
+  "prompts": {},
+  "sessions": {
+    "s_5aebb11f2f9f67": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bbf7-50cf-7de3-b7ef-fe62e3cea16a",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_0d4f0f621ea8bb": 18,
+    "t_69811bb79a662c": 18,
+    "t_8ba327bbaf597a": 18,
+    "t_b4a20662ca87c4": 18,
+    "t_e1d268ed3cb73b": 18
+  }
+}
