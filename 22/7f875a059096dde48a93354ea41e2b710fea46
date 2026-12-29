@@ -1,0 +1,192 @@
+crates/cpu/src/lib.rs
+  s_acf144d5c79fa5::t_5c16a8517c5d14 1-2
+docs/wiki/07-stepper.md
+  s_acf144d5c79fa5::t_68710aba9d9b8d 121,123
+  s_acf144d5c79fa5::t_64cece1eadd8a3 5,7,9-14,18-91,94,96,98-104,106,108,110-115,117,120,122
+  s_acf144d5c79fa5::t_caf6af80d2bb5f 3,119
+crates/cpu/src/cpu.rs
+  s_acf144d5c79fa5::t_7412cb2af77f83 251
+  s_acf144d5c79fa5::t_bb0b077959eaf6 97-109,114-124,133,136,186,199-200,209-214,239,273
+  s_acf144d5c79fa5::t_8dc8cd74dde0e0 250
+  s_acf144d5c79fa5::t_399eb0a43e7467 375,392,398,417,442,461-462,470-471,478-479,494,508-511,522-525
+  s_acf144d5c79fa5::t_fa2bf57e66896a 66,112,165,167-182,188,190,193,196,206-208,219,221-224,229,240,244,253,257,263,268,278,281,284,287,292-293,300-316,323-334
+  s_acf144d5c79fa5::t_e2a091923f2a81 7,11
+  s_acf144d5c79fa5::t_245a6d936489ff 9,28,31,45-46
+  s_acf144d5c79fa5::t_47dfa35bc40a5d 132,134
+  s_acf144d5c79fa5::t_2f8b5554950e59 110-111,370-374,418-422,443-447,472-475
+  s_acf144d5c79fa5::t_33d4bba37f5a98 6,36,51,135,137-138
+  s_acf144d5c79fa5::t_fdc6c915aee629 13
+  s_f065629a78e159::t_9f14efdc3dbeea 113,335
+crates/components/src/register.rs
+  s_acf144d5c79fa5::t_f9c9473c5b515e 18-19
+  s_acf144d5c79fa5::t_084e1b7d5fdfbe 131-146
+  s_acf144d5c79fa5::t_caf6af80d2bb5f 1,3,29,40,75-80
+  s_acf144d5c79fa5::t_70949aaef7494b 130
+README.md
+  s_acf144d5c79fa5::t_ceaa991cbba62d 18
+  s_acf144d5c79fa5::t_399eb0a43e7467 34
+  s_acf144d5c79fa5::t_68710aba9d9b8d 17
+  s_acf144d5c79fa5::t_a8a85f34642a8d 13-14
+Cargo.toml
+  s_acf144d5c79fa5::t_3135c997b6ee12 10
+  s_acf144d5c79fa5::t_e38c9c537e73b3 7
+crates/stepper/Cargo.toml
+  s_acf144d5c79fa5::t_3135c997b6ee12 1-11
+docs/wiki/03-register-and-bus.md
+  s_acf144d5c79fa5::t_f9c9473c5b515e 13,31-32
+crates/alu/src/lib.rs
+  s_acf144d5c79fa5::t_7e184eb2670991 291,306,360-361
+  s_acf144d5c79fa5::t_2f8b5554950e59 1-4,364,465-467,525-530
+crates/components/src/lib.rs
+  s_acf144d5c79fa5::t_2d15598f68bf3a 7
+  s_acf144d5c79fa5::t_caf6af80d2bb5f 11
+crates/cpu/src/control_unit.rs
+  s_acf144d5c79fa5::t_72faa25b06fb60 1,3-6,8-14,43-46,48-60,62-68,72,81,84-88,90-91,98-111,120-121,125-140,147,149-157,159-223,225-246,248,250,252-255,258-310,312-320
+  s_acf144d5c79fa5::t_8dc8cd74dde0e0 321-330
+  s_acf144d5c79fa5::t_a35c4a84851eb7 311
+  s_acf144d5c79fa5::t_2d15598f68bf3a 114-119,122-123,224
+  s_acf144d5c79fa5::t_cc565b7bffd65e 141-146
+  s_acf144d5c79fa5::t_47dfa35bc40a5d 74,77-80
+  s_acf144d5c79fa5::t_7412cb2af77f83 40,47,61,92-94,96-97,247
+  s_acf144d5c79fa5::t_082ef699c6d182 73
+  s_acf144d5c79fa5::t_1e838b7e866ef5 112-113,148,158
+docs/wiki/08-control-unit.md
+  s_acf144d5c79fa5::t_278e152715c42c 45-47
+crates/clock/Cargo.toml
+  s_acf144d5c79fa5::t_e38c9c537e73b3 1-11
+crates/stepper/src/lib.rs
+  s_acf144d5c79fa5::t_3135c997b6ee12 151,154,156,162,164-165,167,172,174-175,178-180,185,187,191,193
+  s_acf144d5c79fa5::t_78f5324c0c4fa0 3-6,8-10,13-16,27-30,39,41-43,45-50,53,55-66,70,73,75-76,80-89,91-92,115-130,132-146
+  s_acf144d5c79fa5::t_26eb2368bf5486 1,17-19,26,31-36,67,72,74,90,93,95-100,102-105,131
+  s_acf144d5c79fa5::t_b95a4ce11d7d27 94
+  s_acf144d5c79fa5::t_47fdd61443762d 101,204-207
+  s_acf144d5c79fa5::t_cb205b803eec57 2
+  s_acf144d5c79fa5::t_9e9056fbf51350 149-150,194-203
+crates/cpu/src/register_bank.rs
+  s_acf144d5c79fa5::t_e6282258a73cad 1
+  s_acf144d5c79fa5::t_5c16a8517c5d14 3-14,16-55,59-90,94-95,98-115
+  s_acf144d5c79fa5::t_655bc4b7dff315 15
+  s_acf144d5c79fa5::t_6e0dcbba5ecabf 91-93,96-97
+  s_acf144d5c79fa5::t_e2a091923f2a81 2,56-58
+crates/clock/src/lib.rs
+  s_acf144d5c79fa5::t_cc68acafe4c2fc 1-4,6-9,12-18,25-31,36-40,42-51,59,61-63,67,71,75,89-111
+  s_acf144d5c79fa5::t_e38c9c537e73b3 114,117,119,121-122,127,129-130,132-134,137-139,141-143,145,147-150,152-153,157,159-163
+  s_acf144d5c79fa5::t_2525a101ed6879 52-55
+docs/wiki/04-ram.md
+  s_acf144d5c79fa5::t_a34f2b4d4a87a3 33,43-44,55
+crates/components/src/decoder.rs
+  s_acf144d5c79fa5::t_c5489bea9fe29e 3-4,38
+  s_acf144d5c79fa5::t_7f3d19d7cb4bfb 28-30
+crates/cpu/Cargo.toml
+  s_acf144d5c79fa5::t_fdc6c915aee629 12
+AGENTS.md
+  s_acf144d5c79fa5::t_68710aba9d9b8d 21-22,47
+  s_acf144d5c79fa5::t_a8a85f34642a8d 18,46
+docs/wiki/README.md
+  s_acf144d5c79fa5::t_68710aba9d9b8d 27
+  s_f065629a78e159::t_f118dbf0ac1add 29
+  s_acf144d5c79fa5::t_a8a85f34642a8d 26
+docs/wiki/09-instructions.md
+  s_f065629a78e159::t_f48a10f0c9019c 1,3,5,7-8,10-12,14,16,18-32,36-95,97,99,101-102,104-108,110,112,114,116-125,127
+crates/memory/src/lib.rs
+  s_acf144d5c79fa5::t_a639166789b470 364,382,386
+  s_acf144d5c79fa5::t_77bb61d8b24ce9 21,27-30,39-40,57-58
+  s_acf144d5c79fa5::t_03e4f9f135e1cc 388-392,394
+  s_acf144d5c79fa5::t_c5489bea9fe29e 3,74-76,159
+  s_acf144d5c79fa5::t_ab071d17c40d33 2,4,33-34,41-45,59-67,133-158,160-163,167-169
+  s_acf144d5c79fa5::t_418908d072d230 387
+crates/components/src/memory_bit.rs
+  s_acf144d5c79fa5::t_caf6af80d2bb5f 1-114
+docs/wiki/06-clock.md
+  s_acf144d5c79fa5::t_a8a85f34642a8d 3,15,19-20,36
+Cargo.lock
+  s_acf144d5c79fa5::t_eaa63b285a407c 301-309,329,348-356
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.3",
+  "base_commit_sha": "227f875a059096dde48a93354ea41e2b710fea46",
+  "prompts": {},
+  "sessions": {
+    "s_acf144d5c79fa5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c1bd-a33c-7843-8509-0d17caa7515a",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    },
+    "s_f065629a78e159": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c1b7-ed70-79b1-8039-9beafbfc0e12",
+        "model": "minimax-cn/MiniMax-M3.1-Flash"
+      },
+      "human_author": "chutian0610 <victorchu0610@outlook.com>"
+    }
+  },
+  "trace_turns": {
+    "t_03e4f9f135e1cc": 7,
+    "t_082ef699c6d182": 10,
+    "t_084e1b7d5fdfbe": 6,
+    "t_134ccaa33c91f2": 8,
+    "t_1e838b7e866ef5": 8,
+    "t_245a6d936489ff": 8,
+    "t_2525a101ed6879": 4,
+    "t_26eb2368bf5486": 3,
+    "t_278e152715c42c": 8,
+    "t_2b1934fda1c856": 12,
+    "t_2d15598f68bf3a": 8,
+    "t_2f8b5554950e59": 10,
+    "t_3135c997b6ee12": 3,
+    "t_33d4bba37f5a98": 8,
+    "t_399eb0a43e7467": 10,
+    "t_47dfa35bc40a5d": 10,
+    "t_47fdd61443762d": 3,
+    "t_4ed3a7279c2ef5": 10,
+    "t_4f7cce5cd51c47": 8,
+    "t_5bbe9022cd8a52": 8,
+    "t_5c16a8517c5d14": 8,
+    "t_64cece1eadd8a3": 2,
+    "t_655bc4b7dff315": 8,
+    "t_68710aba9d9b8d": 3,
+    "t_6e0dcbba5ecabf": 8,
+    "t_72faa25b06fb60": 8,
+    "t_7412cb2af77f83": 8,
+    "t_77bb61d8b24ce9": 7,
+    "t_78f5324c0c4fa0": 3,
+    "t_7e184eb2670991": 10,
+    "t_7f3d19d7cb4bfb": 7,
+    "t_882f9a2cf95ddb": 8,
+    "t_8dc8cd74dde0e0": 8,
+    "t_8fd3578c88ac22": 2,
+    "t_9ac6c530276e40": 8,
+    "t_9e9056fbf51350": 3,
+    "t_a34f2b4d4a87a3": 7,
+    "t_a35c4a84851eb7": 8,
+    "t_a639166789b470": 7,
+    "t_a8a85f34642a8d": 4,
+    "t_ab071d17c40d33": 7,
+    "t_b8083be5374e61": 8,
+    "t_b95a4ce11d7d27": 3,
+    "t_bb0b077959eaf6": 10,
+    "t_c31aab14f86665": 10,
+    "t_c5205a331b7643": 10,
+    "t_c5489bea9fe29e": 7,
+    "t_caf6af80d2bb5f": 6,
+    "t_cb15edb51c7920": 8,
+    "t_cb205b803eec57": 6,
+    "t_cc565b7bffd65e": 8,
+    "t_cc68acafe4c2fc": 4,
+    "t_ceaa991cbba62d": 3,
+    "t_e2a091923f2a81": 8,
+    "t_e38c9c537e73b3": 4,
+    "t_e6282258a73cad": 8,
+    "t_ef5b2963ace39f": 2,
+    "t_f118dbf0ac1add": 12,
+    "t_f48a10f0c9019c": 12,
+    "t_f9c9473c5b515e": 6,
+    "t_fa2bf57e66896a": 8,
+    "t_fdc6c915aee629": 3
+  }
+}
