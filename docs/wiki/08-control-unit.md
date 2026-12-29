@@ -42,4 +42,6 @@
 
 ## 本项目的实现
 
-书中用大量 AND/OR 门和译码器将 IR 位与步进器信号组合。本项目用 `generate_signals()` 函数直接计算控制信号，产出 `ControlSignals` 结构体。功能语义与书中的门级设计一致。
+书中用大量 AND/OR 门和译码器将 IR 位与步进器信号组合。本项目的 `ControlUnit` 先用译码器把 IR 的操作码、RegA、RegB 和当前步骤变成 one-hot 信号，再用 AND/OR 门组合成 `ControlSignals`。CPU 每个周期都驱动这个控制单元，而不是在 CPU 中用指令类型 `match` 直接选择动作。
+
+`generate_signals()` 仍保留为兼容入口：它只是创建并驱动一个 `ControlUnit`，实际信号仍由同一套门级网络产生。

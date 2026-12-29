@@ -23,8 +23,8 @@ pdfimages -all -p ".book/But How Do It Know - The Basic Principles of Computers 
 | [03](03-register-and-bus.md) | 寄存器与总线 | `crates/components/src/register.rs`, `bus1.rs` | ✅ |
 | [04](04-ram.md) | 随机存储器（RAM） | `crates/memory/src/lib.rs` | ✅ |
 | [05](05-alu.md) | 算术逻辑单元（ALU） | `crates/alu/src/lib.rs` | ✅ |
-| [06](06-clock.md) | 时钟 | `crates/components/src/clock.rs` | ✅ |
-| [07](07-stepper.md) | 步进器 | `crates/components/src/stepper.rs` | ✅ |
+| [06](06-clock.md) | 时钟 | `crates/clock/src/lib.rs` | ✅ |
+| [07](07-stepper.md) | 步进器 | `crates/stepper/src/lib.rs` | ✅ |
 | [08](08-control-unit.md) | 控制单元 | `crates/cpu/src/control_unit.rs` | ✅ |
-| [09](09-instructions.md) | 指令集 | `crates/instruction/src/lib.rs` | ✅ |
+| [09](09-instructions.md) | 指令集与标志位 | `crates/instruction/src/lib.rs`、`crates/cpu/src/control_unit.rs` | ✅ |
 | [10](10-io.md) | 输入输出（I/O） | `crates/cpu/src/cpu.rs`（I/O 部分） | ⬜ |

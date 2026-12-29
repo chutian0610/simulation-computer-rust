@@ -299,6 +299,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "simulation-computer-clock"
+version = "0.1.0"
+dependencies = [
+ "rstest",
+ "simulation-computer-circuit",
+ "simulation-computer-components",
+]
+
+[[package]]
 name = "simulation-computer-components"
 version = "0.1.0"
 dependencies = [
@@ -317,6 +326,7 @@ dependencies = [
  "simulation-computer-components",
  "simulation-computer-instruction",
  "simulation-computer-memory",
+ "simulation-computer-stepper",
 ]
 
 [[package]]
@@ -328,6 +338,15 @@ dependencies = [
 
 [[package]]
 name = "simulation-computer-memory"
+version = "0.1.0"
+dependencies = [
+ "rstest",
+ "simulation-computer-circuit",
+ "simulation-computer-components",
+]
+
+[[package]]
+name = "simulation-computer-stepper"
 version = "0.1.0"
 dependencies = [
  "rstest",

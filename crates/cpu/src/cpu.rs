@@ -3,13 +3,14 @@
 //! Each call to `step()` executes one step of the instruction cycle.
 //! After 7 steps, one complete instruction has been fetched and executed.
 
-use crate::control_unit::{ControlSignals, generate_signals};
+use crate::control_unit::{ControlSignals, ControlUnit};
+use crate::register_bank::{RegisterBank, ACC, IAR, IR, R0, R1, R2, R3, TMP};
 use simulation_computer_alu::ALU;
-use simulation_computer_components::Component;
+use simulation_computer_circuit::Wire;
 use simulation_computer_components::bus1::Bus1;
-use simulation_computer_components::stepper::Stepper;
-use simulation_computer_instruction::Instruction;
+use simulation_computer_components::Component;
 use simulation_computer_memory::RAM;
+use simulation_computer_stepper::Stepper;
 
 /// The CPU's 4 flag bits: [carry, a_larger, equal, zero].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -20,40 +21,19 @@ pub struct Flags {
     pub zero: bool,
 }
 
-impl Flags {
-    /// Check if any flag matching the given mask is set.
-    /// Mask bit 3 = carry, bit 2 = a_larger, bit 1 = equal, bit 0 = zero.
-    pub fn matches_mask(&self, mask: u8) -> bool {
-        (mask & 0x08 != 0 && self.carry)
-            || (mask & 0x04 != 0 && self.a_larger)
-            || (mask & 0x02 != 0 && self.equal)
-            || (mask & 0x01 != 0 && self.zero)
-    }
-}
-
 /// The complete CPU.
 #[derive(Debug, Clone)]
 pub struct CPU {
-    // General purpose registers
-    pub r0: u8,
-    pub r1: u8,
-    pub r2: u8,
-    pub r3: u8,
-    // Special registers
-    pub acc: u8,
-    pub tmp: u8,
-    pub iar: u8,
-    pub ir: u8,
-    pub flags: Flags,
-
     // Bus
-    bus: u8,
+    bus: Vec<Wire>,
 
     // Components
+    registers: RegisterBank,
     ram: RAM,
     alu: ALU,
     bus1: Bus1,
     stepper: Stepper,
+    control_unit: ControlUnit,
 
     // Whether the CPU is running
     pub running: bool,
@@ -62,20 +42,13 @@ pub struct CPU {
 impl CPU {
     pub fn new() -> Self {
         Self {
-            r0: 0,
-            r1: 0,
-            r2: 0,
-            r3: 0,
-            acc: 0,
-            tmp: 0,
-            iar: 0,
-            ir: 0,
-            flags: Flags::default(),
-            bus: 0,
+            bus: vec![Wire::default(); 8],
+            registers: RegisterBank::new(),
             ram: RAM::new(),
             alu: ALU::new(8),
             bus1: Bus1::new(8),
             stepper: Stepper::new(),
+            control_unit: ControlUnit::new(),
             running: true,
         }
     }
@@ -90,35 +63,7 @@ impl CPU {
 
     /// Directly write a byte to RAM at the given address (setup only).
     pub fn write_ram(&mut self, address: u8, value: u8) {
-        // Set MAR to address
-        let addr_bits = Self::u8_to_potentials(address);
-        let mut input = addr_bits.clone();
-        input.push(true); // set_mar
-        input.push(false); // set_mem
-        input.push(false); // enable
-        self.ram.input(&input);
-
-        // Lower set_mar (capture address)
-        let mut input = addr_bits.clone();
-        input.push(false);
-        input.push(false);
-        input.push(false);
-        self.ram.input(&input);
-
-        // Write value
-        let value_bits = Self::u8_to_potentials(value);
-        let mut input = value_bits.clone();
-        input.push(false); // set_mar = 0
-        input.push(true); // set_mem
-        input.push(false); // enable
-        self.ram.input(&input);
-
-        // Lower set_mem
-        let mut input = value_bits.clone();
-        input.push(false);
-        input.push(false);
-        input.push(false);
-        self.ram.input(&input);
+        self.write_ram_bits(address, &Self::u8_to_potentials(value));
     }
 
     /// Directly read a byte from RAM at the given address (debug only).
@@ -149,15 +94,48 @@ impl CPU {
         Self::potentials_to_u8(&output)
     }
 
+    /// Write a general-purpose register through its `RegisterN` circuit.
+    pub fn write_register(&mut self, register: usize, value: u8) {
+        self.registers
+            .capture_register(register, &Self::u8_to_potentials(value));
+    }
+
+    /// Read a general-purpose register through its output-enable circuit.
+    pub fn read_register(&mut self, register: usize) -> u8 {
+        Self::potentials_to_u8(&self.registers.read_register(register))
+    }
+
+    /// Write the four status bits through the flags register circuit.
+    pub fn write_flags(&mut self, flags: Flags) {
+        self.registers
+            .capture_flags(&[flags.carry, flags.a_larger, flags.equal, flags.zero]);
+    }
+
+    /// Read the four status bits through the flags register circuit.
+    pub fn read_flags(&mut self) -> Flags {
+        let flags = self.registers.read_flags();
+        Flags {
+            carry: flags[0],
+            a_larger: flags[1],
+            equal: flags[2],
+            zero: flags[3],
+        }
+    }
+
     /// Execute one step of the instruction cycle.
     pub fn step(&mut self) {
         if !self.running {
             return;
         }
 
-        let inst = Instruction::new(self.ir);
         let step = self.stepper.current_step();
-        let signals = generate_signals(&inst, step);
+        let ir = self.registers.read_register(IR);
+        let flags = self.registers.read_flags();
+        self.control_unit.set_ir_bits(&ir);
+        self.control_unit.set_step(step);
+        self.control_unit.set_flags(&flags);
+        self.control_unit.update_state();
+        let signals = self.control_unit.signals();
 
         // Phase 1: determine bus value from enabled source
         self.compute_bus(&signals);
@@ -173,9 +151,6 @@ impl CPU {
 
         // Phase 5: advance stepper
         self.stepper.tick();
-        if self.stepper.current_step() == 1 {
-            // New instruction cycle begins; reset flags from any temp state
-        }
     }
 
     /// Run until the specified number of instructions have completed.
@@ -187,81 +162,71 @@ impl CPU {
         }
     }
 
-    /// Compute what value is on the bus this step.
+    /// Compute what value is on the shared bus this step.
     fn compute_bus(&mut self, signals: &ControlSignals) {
-        if signals.enable_iar {
-            self.bus = self.iar;
-        } else if signals.enable_acc {
-            self.bus = self.acc;
-        } else if signals.enable_r0 {
-            self.bus = self.r0;
-        } else if signals.enable_r1 {
-            self.bus = self.r1;
-        } else if signals.enable_r2 {
-            self.bus = self.r2;
-        } else if signals.enable_r3 {
-            self.bus = self.r3;
-        } else {
-            self.bus = 0;
-        }
+        self.bus1.set_pin_input(0, &signals.enable_bus1);
+        self.bus1.update_state();
+
+        let ram_output = self.ram_output(signals.enable_ram);
+        let bits = self.registers.compute_bus(
+            [
+                signals.enable_r0,
+                signals.enable_r1,
+                signals.enable_r2,
+                signals.enable_r3,
+                signals.enable_acc,
+                signals.enable_iar,
+            ],
+            &ram_output,
+        );
+        self.bus = bits.into_iter().map(Wire::new).collect();
     }
 
     /// Compute the ALU result using the current bus value and TMP or Bus1.
-    fn compute_alu(&mut self, signals: &ControlSignals) -> (u8, Flags) {
+    fn compute_alu(&mut self, signals: &ControlSignals) -> (Vec<bool>, [bool; 4]) {
         let b = if signals.enable_bus1 {
-            self.bus1.set_pin_input(0, &true);
-            self.bus1.update_state();
-            Self::potentials_to_u8(&self.bus1.output())
+            self.bus1.output()
         } else {
-            self.bus1.set_pin_input(0, &false);
-            self.bus1.update_state();
-            self.tmp
+            self.registers.read_register(TMP)
         };
 
-        for (index, bit) in Self::u8_to_potentials(self.bus).into_iter().enumerate() {
+        for (index, bit) in self.bus_bits().into_iter().enumerate() {
             self.alu.set_pin_input(index, &bit);
         }
-        for (index, bit) in Self::u8_to_potentials(b).into_iter().enumerate() {
+        for (index, bit) in b.into_iter().enumerate() {
             self.alu.set_pin_input(8 + index, &bit);
         }
-        self.alu.set_pin_input(16, &self.flags.carry);
+        let carry = self.registers.read_flags()[0];
+        self.alu.set_pin_input(16, &carry);
         for (index, bit) in signals.alu_op.iter().enumerate() {
             self.alu.set_pin_input(17 + index, bit);
         }
         self.alu.update_state();
 
-        let result = Self::potentials_to_u8(
-            &(0..8)
-                .map(|index| self.alu.get_pin_output(index))
-                .collect::<Vec<_>>(),
-        );
-        let flags = Flags {
-            carry: self.alu.get_pin_output(8),
-            equal: self.alu.get_pin_output(9),
-            a_larger: self.alu.get_pin_output(10),
-            zero: self.alu.get_pin_output(11),
-        };
+        let result = (0..8)
+            .map(|index| self.alu.get_pin_output(index))
+            .collect::<Vec<_>>();
+        let flags = [
+            self.alu.get_pin_output(8),
+            self.alu.get_pin_output(10),
+            self.alu.get_pin_output(9),
+            self.alu.get_pin_output(11),
+        ];
 
         (result, flags)
     }
 
-    /// Update RAM based on control signals.
+    /// Update RAM based on control signals after the bus has been resolved.
     fn update_ram(&mut self, signals: &ControlSignals) {
-        // Enable RAM output: read from the selected address
-        if signals.enable_ram {
-            let mut input = vec![false; 8];
-            input.push(false); // set_mar = 0
-            input.push(false); // set_mem = 0
-            input.push(true); // enable = 1
-            self.ram.input(&input);
-            let output: Vec<bool> = (0..8).map(|i| self.ram.get_pin_output(i)).collect();
-            self.bus = Self::potentials_to_u8(&output);
+        let bus = self.bus_bits();
+
+        if signals.set_mar {
+            self.set_mar_internal(&bus);
         }
 
-        // Set RAM: write bus value to selected address
         if signals.set_ram {
             let address = self.get_mar_address();
-            self.write_ram(address, self.bus);
+            self.write_ram_bits(address, &bus);
         }
     }
 
@@ -271,76 +236,101 @@ impl CPU {
     }
 
     /// Execute register/memory captures based on control signals.
-    fn execute_captures(&mut self, signals: &ControlSignals, alu_result: (u8, Flags)) {
-        // Set MAR: bus value becomes the RAM address
-        if signals.set_mar {
-            self.set_mar_internal(self.bus);
-        }
+    fn execute_captures(&mut self, signals: &ControlSignals, alu_result: (Vec<bool>, [bool; 4])) {
+        let bus = self.bus_bits();
 
         // Set IR: instruction is loaded
         if signals.set_ir {
-            self.ir = self.bus;
+            self.registers.capture_register(IR, &bus);
         }
 
         // Set IAR
         if signals.set_iar {
             // For JumpIf step 6, check the flag condition first
-            if let Some(flag_mask) = signals.jump_condition {
-                if self.flags.matches_mask(flag_mask) {
+            if signals.jump_condition.is_some() {
+                if signals.jump_condition_met {
                     // Jump taken: bus value (from RAM) goes to IAR
-                    self.iar = self.bus;
+                    self.registers.capture_register(IAR, &bus);
                 }
                 // If not taken, IAR was already set in step 5 to point to next instruction
             } else {
-                self.iar = self.bus;
+                self.registers.capture_register(IAR, &bus);
             }
         }
 
         // Set TMP
         if signals.set_tmp {
-            self.tmp = self.bus;
+            self.registers.capture_register(TMP, &bus);
         }
 
         // Set ACC
         if signals.set_acc {
-            self.acc = alu_result.0;
+            self.registers.capture_register(ACC, &alu_result.0);
         }
 
         // Set FLAG
         if signals.set_flag {
-            self.flags = alu_result.1;
+            self.registers.capture_flags(&alu_result.1);
         }
 
         // Set general purpose registers
         if signals.set_r0 {
-            self.r0 = self.bus;
+            self.registers.capture_register(R0, &bus);
         }
         if signals.set_r1 {
-            self.r1 = self.bus;
+            self.registers.capture_register(R1, &bus);
         }
         if signals.set_r2 {
-            self.r2 = self.bus;
+            self.registers.capture_register(R2, &bus);
         }
         if signals.set_r3 {
-            self.r3 = self.bus;
+            self.registers.capture_register(R3, &bus);
         }
     }
 
     /// Set RAM's internal MAR to the given address.
-    fn set_mar_internal(&mut self, address: u8) {
-        let addr_bits = Self::u8_to_potentials(address);
-        let mut input = addr_bits.clone();
+    fn set_mar_internal(&mut self, address: &[bool]) {
+        let mut input = address.to_vec();
         input.push(true); // set_mar
         input.push(false); // set_mem
         input.push(false); // enable
         self.ram.input(&input);
 
         // Lower set_mar to capture
-        let mut input = addr_bits.clone();
+        let mut input = address.to_vec();
         input.push(false);
         input.push(false);
         input.push(false);
         self.ram.input(&input);
+    }
+
+    fn write_ram_bits(&mut self, address: u8, value: &[bool]) {
+        self.set_mar_internal(&Self::u8_to_potentials(address));
+
+        let mut input = value.to_vec();
+        input.push(false); // set_mar = 0
+        input.push(true); // set_mem = 1
+        input.push(false); // enable = 0
+        self.ram.input(&input);
+
+        let mut input = value.to_vec();
+        input.push(false);
+        input.push(false);
+        input.push(false);
+        self.ram.input(&input);
+    }
+
+    fn ram_output(&mut self, enable: bool) -> Vec<bool> {
+        let mut input = vec![false; 8];
+        input.push(false); // set_mar = 0
+        input.push(false); // set_mem = 0
+        input.push(enable);
+        self.ram.input(&input);
+        (0..8).map(|index| self.ram.get_pin_output(index)).collect()
+    }
+
+    fn bus_bits(&self) -> Vec<bool> {
+        self.bus.iter().map(Wire::output).collect()
     }
 
     fn u8_to_potentials(value: u8) -> Vec<bool> {
@@ -377,8 +367,12 @@ mod tests {
         // Run 3 instructions × 7 steps
         cpu.run_instructions(3);
 
-        assert_eq!(cpu.r0, 5, "R0 should be 5 from DATA instruction");
-        assert_eq!(cpu.r1, 8, "R1 should be R0 + R1 = 5 + 3 = 8");
+        assert_eq!(
+            cpu.read_register(R0),
+            5,
+            "R0 should be 5 from DATA instruction"
+        );
+        assert_eq!(cpu.read_register(R1), 8, "R1 should be R0 + R1 = 5 + 3 = 8");
     }
 
     #[test]
@@ -395,13 +389,13 @@ mod tests {
         // Run 4 instructions × 7 steps
         cpu.run_instructions(4);
 
-        assert_eq!(cpu.r3, 42, "R3 should be 42 from DATA");
+        assert_eq!(cpu.read_register(R3), 42, "R3 should be 42 from DATA");
         assert_eq!(
             cpu.read_ram(100),
             42,
             "RAM[100] should have R3 stored to it"
         );
-        assert_eq!(cpu.r2, 42, "R2 should have loaded RAM[100]");
+        assert_eq!(cpu.read_register(R2), 42, "R2 should have loaded RAM[100]");
     }
 
     #[test]
@@ -420,8 +414,12 @@ mod tests {
         // Run: DATA(1) + JMP(1) + DATA(1) = 3 instructions
         cpu.run_instructions(3);
 
-        assert_eq!(cpu.r0, 5);
-        assert_eq!(cpu.r3, 99, "R3 should be 99 after jumping to addr 10");
+        assert_eq!(cpu.read_register(R0), 5);
+        assert_eq!(
+            cpu.read_register(R3),
+            99,
+            "R3 should be 99 after jumping to addr 10"
+        );
     }
 
     #[test]
@@ -441,8 +439,12 @@ mod tests {
         // DATA + XOR + JZ + DATA = 4 instructions
         cpu.run_instructions(4);
 
-        assert_eq!(cpu.r0, 0);
-        assert_eq!(cpu.r3, 77, "should have jumped because zero flag is set");
+        assert_eq!(cpu.read_register(R0), 0);
+        assert_eq!(
+            cpu.read_register(R3),
+            77,
+            "should have jumped because zero flag is set"
+        );
     }
 
     #[test]
@@ -456,8 +458,8 @@ mod tests {
 
         cpu.run_instructions(2);
 
-        assert_eq!(cpu.r2, 0, "R2 XOR R2 should be 0");
-        assert!(cpu.flags.zero, "zero flag should be set");
+        assert_eq!(cpu.read_register(R2), 0, "R2 XOR R2 should be 0");
+        assert!(cpu.read_flags().zero, "zero flag should be set");
     }
 
     #[test]
@@ -465,13 +467,16 @@ mod tests {
         let mut cpu = CPU::new();
         // With an incoming carry, 5 + 0 must produce 6.
         cpu.write_ram(0, 0x81); // ADD R0, R1
-        cpu.r0 = 5;
-        cpu.r1 = 0;
-        cpu.flags.carry = true;
+        cpu.write_register(R0, 5);
+        cpu.write_register(R1, 0);
+        cpu.write_flags(Flags {
+            carry: true,
+            ..Flags::default()
+        });
         cpu.run_instructions(1);
 
-        assert_eq!(cpu.r1, 6);
-        assert!(!cpu.flags.carry);
+        assert_eq!(cpu.read_register(R1), 6);
+        assert!(!cpu.read_flags().carry);
     }
 
     #[test]
@@ -486,7 +491,7 @@ mod tests {
         cpu.load_program(0, &program);
         cpu.run_instructions(4);
 
-        assert_eq!(cpu.flags, Flags::default());
+        assert_eq!(cpu.read_flags(), Flags::default());
     }
 
     #[test]
@@ -500,9 +505,10 @@ mod tests {
         cpu.load_program(0, &program);
         cpu.run_instructions(3);
 
-        assert!(cpu.flags.a_larger);
-        assert!(!cpu.flags.equal);
-        assert!(cpu.flags.zero);
+        let flags = cpu.read_flags();
+        assert!(flags.a_larger);
+        assert!(!flags.equal);
+        assert!(flags.zero);
 
         let mut cpu = CPU::new();
         let program = vec![
@@ -513,8 +519,9 @@ mod tests {
         cpu.load_program(0, &program);
         cpu.run_instructions(3);
 
-        assert_eq!(cpu.r1, 0x40);
-        assert!(cpu.flags.a_larger);
-        assert!(!cpu.flags.equal);
+        assert_eq!(cpu.read_register(R1), 0x40);
+        let flags = cpu.read_flags();
+        assert!(flags.a_larger);
+        assert!(!flags.equal);
     }
 }

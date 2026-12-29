@@ -4,8 +4,10 @@ members = [
     "crates/circuit",
     "crates/instruction",
     "crates/components",
+    "crates/clock",
     "crates/alu",
     "crates/memory",
+    "crates/stepper",
     "crates/cpu",
 ]
 

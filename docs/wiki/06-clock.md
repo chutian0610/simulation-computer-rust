@@ -1,6 +1,6 @@
 # 时钟（Clock）
 
-> 对应模块：`crates/components/src/clock.rs`
+> 对应模块：`crates/clock/src/lib.rs`
 
 ## 原理
 
@@ -12,12 +12,12 @@
 
 ## 时序信号
 
-从原始时钟信号（clk），可以派生出两个重要的时序信号：
+从原始时钟信号（`clk`）和延迟后的时钟信号（`clk_d`），可以派生出两个重要的时序信号：
 
 | 信号 | 作用 | 时序 |
 |------|------|------|
-| `clk_e`（clock enable） | 控制源寄存器的 enable 位 | 在周期前半段为高 |
-| `clk_s`（clock set） | 控制目标寄存器的 set 位 | 在周期后半段为高 |
+| `clk_e`（clock enable） | `clk OR clk_d`，控制源寄存器的 enable 位 | 高电位持续时间较长 |
+| `clk_s`（clock set） | `clk AND clk_d`，控制目标寄存器的 set 位 | 高电位持续时间较短，位于 `clk_e` 的中间 |
 
 这两种信号的时序保证了数据传输的正确顺序：
 
@@ -33,6 +33,6 @@
 
 ## 本项目的实现
 
-书中用 NOT 门 + 延迟线构建时钟。本项目用 `Clock` 结构体模拟——每次调用 `tick()` 状态翻转一次，`cycle()` 完成一个完整的开/关周期。`clk_e()` 和 `clk_s()` 返回互补的信号。
+书中用 NOT 门自反馈产生 `clk`，再用一段延迟线产生 `clk_d`，最后通过 OR 门和 AND 门分别生成 `clk_e` 与 `clk_s`。本项目的 `Clock` 使用门对象和离散传播阶段模拟这组电路：原始时钟每两个传播阶段翻转一次，延迟线晚一个传播阶段，`cycle()` 推进一个完整的原始时钟周期。
 
 ![时钟方框图](images/clock/clock-block.jpg)

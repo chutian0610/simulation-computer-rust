@@ -10,10 +10,12 @@ Workspace 包含 6 个 crate，依赖关系自底向上：
 crates/
   circuit/        # 门电路、Wire、Potentials（无内部依赖）
   instruction/    # 指令解码（无内部依赖）
-  components/     # 加法器/寄存器/时钟/步进器等基础组件（依赖 circuit）
+  components/     # 加法器/寄存器等基础组件（依赖 circuit）
+  clock/          # 门级时钟与 clk_e/clk_s（依赖 circuit + components）
   alu/            # ALU（依赖 circuit + components）
   memory/         # RAM 256 字节 + MAR（依赖 circuit + components）
-  cpu/            # 控制单元 + CPU（依赖 alu + memory + components + instruction）
+  stepper/        # 门级步进器（依赖 circuit + components）
+  cpu/            # 控制单元 + CPU（依赖 alu + memory + stepper + instruction）
 ```
 
 ## 使用示例
@@ -29,7 +31,7 @@ let program = vec![
 ];
 cpu.load_program(0, &program);
 cpu.run_instructions(3);
-assert_eq!(cpu.r1, 8);
+assert_eq!(cpu.read_register(1), 8);
 ```
 
 ## 测试

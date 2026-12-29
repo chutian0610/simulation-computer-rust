@@ -1,5 +1,7 @@
 use simulation_computer_circuit::{ANDGate, Potential, Wire};
-use simulation_computer_components::{register::RegisterN, Component};
+use simulation_computer_components::{
+    big_gates::ORGateN, decoder::Decoder4_16, register::RegisterN, Component,
+};
 
 /// RAM: 256-byte Random Access Memory with a Memory Address Register (MAR).
 ///
@@ -16,25 +18,31 @@ use simulation_computer_components::{register::RegisterN, Component};
 /// # input layout
 /// - pins 0..8: data bus (8 bits, little endian)
 /// - pin 8: set MAR (write address into MAR)
-/// - pin 9: set memory (write data into selected address)
+/// - pin 9: set memory (while high, selected register follows the data bus)
 /// - pin 10: enable memory (read data from selected address)
 ///
 /// # output layout
 /// - pins 0..8: data bus (8 bits, little endian)
 ///
-/// When enable is high, the output is the data at the address stored in MAR.
-/// When enable is low, the output is all zeros.
+/// When set memory is high, the selected register follows the data bus; when
+/// it goes low, that value is retained. When enable is high, the selected
+/// register is connected to the output bus. When enable is low, the output is
+/// all zeros.
 ///
 /// Internally, the book's design uses two 4×16 decoders to select one of
-/// 256 registers arranged in a 16×16 grid. For simulation, the address is
-/// extracted from MAR and used to index the storage array directly.
+/// 256 registers arranged in a 16×16 grid. Each grid cell has one select AND
+/// gate, one set AND gate, and one enable AND gate.
 #[derive(Debug, Clone)]
 pub struct RAM {
     input: Vec<Wire>,
     mar: RegisterN,
-    prev_set_mem: bool,
-    storage: Vec<Vec<bool>>,
-    address_and_gates: Vec<Vec<ANDGate>>,
+    row_decoder: Decoder4_16,
+    column_decoder: Decoder4_16,
+    cells: Vec<RegisterN>,
+    select_gates: Vec<ANDGate>,
+    set_gates: Vec<ANDGate>,
+    enable_gates: Vec<ANDGate>,
+    output_gates: Vec<ORGateN>,
     output: Vec<Wire>,
 }
 
@@ -46,27 +54,26 @@ impl RAM {
         Self {
             input: vec![Wire::default(); Self::N_BITS + 3],
             mar: RegisterN::new(Self::N_BITS),
-            prev_set_mem: false,
-            storage: vec![vec![false; Self::N_BITS]; Self::N_LOCATIONS],
-            address_and_gates: vec![vec![ANDGate::default(); Self::N_BITS]; Self::N_LOCATIONS],
+            row_decoder: Decoder4_16::new(4),
+            column_decoder: Decoder4_16::new(4),
+            cells: (0..Self::N_LOCATIONS)
+                .map(|_| RegisterN::new(Self::N_BITS))
+                .collect(),
+            select_gates: vec![ANDGate::default(); Self::N_LOCATIONS],
+            set_gates: vec![ANDGate::default(); Self::N_LOCATIONS],
+            enable_gates: vec![ANDGate::default(); Self::N_LOCATIONS],
+            output_gates: (0..Self::N_BITS)
+                .map(|_| ORGateN::new(Self::N_LOCATIONS))
+                .collect(),
             output: vec![Wire::default(); Self::N_BITS],
         }
     }
 
-    /// Convert the MAR output (little-endian potentials) to a location index.
-    fn mar_to_index(&self) -> usize {
-        let mut index = 0usize;
-        for i in 0..Self::N_BITS {
-            if self.mar.get_pin_output(i) {
-                index |= 1 << i;
-            }
-        }
-        index
-    }
-
     /// Get the current address stored in MAR as a u8.
     pub fn mar_address(&self) -> u8 {
-        let mar_output: Vec<bool> = (0..Self::N_BITS).map(|i| self.mar.get_pin_output(i)).collect();
+        let mar_output: Vec<bool> = (0..Self::N_BITS)
+            .map(|i| self.mar.get_pin_output(i))
+            .collect();
         mar_output
             .iter()
             .enumerate()
@@ -123,20 +130,43 @@ impl Component for RAM {
             self.mar.update_state();
         }
 
-        // Capture data into selected location when set_mem is high
-        let index = self.mar_to_index();
-        if self.prev_set_mem && !set_mem {
-            for i in 0..Self::N_BITS {
-                self.storage[index][i] = data[i];
+        let mut row_input = Vec::with_capacity(4);
+        let mut column_input = Vec::with_capacity(4);
+        for bit in 0..4 {
+            column_input.push(self.mar.get_pin_output(bit));
+            row_input.push(self.mar.get_pin_output(4 + bit));
+        }
+        self.row_decoder.input(&row_input);
+        self.column_decoder.input(&column_input);
+
+        for address in 0..Self::N_LOCATIONS {
+            let row = address / 16;
+            let column = address % 16;
+
+            self.select_gates[address].input(
+                &self.row_decoder.get_pin_output(row),
+                &self.column_decoder.get_pin_output(column),
+            );
+            let selected = self.select_gates[address].output();
+            self.set_gates[address].input(&selected, &set_mem);
+            self.enable_gates[address].input(&selected, &enable_mem);
+
+            let cell = &mut self.cells[address];
+            for (bit, value) in data.iter().enumerate() {
+                cell.set_pin_input(bit, value);
+            }
+            cell.set_pin_input(Self::N_BITS, &self.set_gates[address].output());
+            cell.set_pin_input(Self::N_BITS + 1, &self.enable_gates[address].output());
+            cell.update_state();
+
+            for bit in 0..Self::N_BITS {
+                self.output_gates[bit].set_pin_input(address, &cell.get_pin_output(bit));
             }
         }
-        self.prev_set_mem = set_mem;
 
-        // Enable selected location onto output when enable_mem is high
-        for i in 0..Self::N_BITS {
-            let selected_bit = self.storage[index][i];
-            self.address_and_gates[index][i].input(&selected_bit, &enable_mem);
-            self.output[i].input(&self.address_and_gates[index][i].output());
+        for bit in 0..Self::N_BITS {
+            self.output_gates[bit].update_state();
+            self.output[bit].input(&self.output_gates[bit].get_pin_output(0));
         }
     }
 }
@@ -331,7 +361,7 @@ mod tests {
     }
 
     #[test]
-    fn test_ram_set_mem_captures_on_falling_edge() {
+    fn test_ram_set_mem_is_level_sensitive() {
         let mut ram = RAM::new();
         let address = 7u8;
 
@@ -349,13 +379,19 @@ mod tests {
         input.extend([false, false, false]);
         ram.input(&input);
 
-        // Changing the data while set_mem remains high must not write yet.
+        // While set_mem remains high, the selected register follows the bus.
         let mut input = bits_to_potentials(0xAA);
         input.extend([false, true, true]);
         ram.input(&input);
-        assert_eq!(potentials_to_bits(&ram.output()), 0x11);
+        assert_eq!(potentials_to_bits(&ram.output()), 0xAA);
 
-        // The new value is captured when set_mem falls.
+        // The bus must carry the final value while set_mem is high.
+        let mut input = bits_to_potentials(0xBB);
+        input.extend([false, true, true]);
+        ram.input(&input);
+        assert_eq!(potentials_to_bits(&ram.output()), 0xBB);
+
+        // When set_mem falls, the selected register holds that value.
         let mut input = bits_to_potentials(0xBB);
         input.extend([false, false, false]);
         ram.input(&input);

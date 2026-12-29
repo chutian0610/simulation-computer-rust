@@ -15,9 +15,11 @@
   - `crates/circuit` — 门电路、Wire、Potentials（`simulation_computer_circuit`）
   - `crates/instruction` — 指令解码（`simulation_computer_instruction`）
   - `crates/components` — 电子组件（依赖 circuit，`simulation_computer_components`）
+  - `crates/clock` — 门级时钟（依赖 circuit + components，`simulation_computer_clock`）
   - `crates/alu` — 算术逻辑单元（依赖 circuit + components，`simulation_computer_alu`）
   - `crates/memory` — RAM 存储器（依赖 circuit + components，`simulation_computer_memory`）
-  - `crates/cpu` — CPU 整合（依赖 components + instruction，`simulation_computer_cpu`）
+  - `crates/stepper` — 步进器与 Memory Bit 链（依赖 circuit + components，`simulation_computer_stepper`）
+  - `crates/cpu` — CPU 整合（依赖 alu + memory + stepper + instruction，`simulation_computer_cpu`）
 - 所有电路组件实现 `crates/components/src/lib.rs` 中的 `Component` trait（`get_pin_count` / `set_pin_input` / `get_pin_output` / `update_state`）。
 - `Potential = bool`，`true` 表示高电位（1），`false` 表示低电位（0）。
 - 多位数据使用 `crates/circuit/src/lib.rs` 中的 `Potentials` 结构，注意区分 `little_endian` 和 `big_endian` 表示法。
@@ -41,8 +43,8 @@
 | Bus 1 | `crates/components/src/bus1.rs` | ✅ 已完成 |
 | ALU（移位器/非门器/与门器/或门器/异或门器/加法器/比较器） | `crates/alu/src/lib.rs` | ✅ 已完成 |
 | RAM（256 字节） | `crates/memory/src/lib.rs` | ✅ 已完成 |
-| 时钟（Clock） | `crates/components/src/clock.rs` | ✅ 已完成 |
-| 步进器（Stepper） | `crates/components/src/stepper.rs` | ✅ 已完成 |
+| 时钟（Clock） | `crates/clock/src/lib.rs` | ✅ 已完成 |
+| 步进器（Stepper） | `crates/stepper/src/lib.rs` | ✅ 已完成 |
 | 控制单元（Control Unit） | `crates/cpu/src/control_unit.rs` | ✅ 已完成 |
 | CPU（整合） | `crates/cpu/src/cpu.rs` | ✅ 已完成 |
 | 指令集 | `crates/instruction/src/lib.rs` | ✅ 已完成 |

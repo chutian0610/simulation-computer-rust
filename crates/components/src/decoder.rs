@@ -1,7 +1,7 @@
-use simulation_computer_circuit::{ANDGate, NOTGate, Potential, Wire};
-use crate::Component;
 use crate::big_gates::ANDGateN;
 use crate::enabler::EnablerN;
+use crate::Component;
+use simulation_computer_circuit::{ANDGate, NOTGate, Potential, Wire};
 
 fn decoder_output_count(n_bits: usize) -> usize {
     assert!(n_bits >= 1, "n_bits must be at least 1");
@@ -25,6 +25,9 @@ pub struct DecoderN {
     output: Vec<Wire>,
 }
 
+/// Explicit alias for the 4-to-16 decoder used by the book's RAM.
+pub type Decoder4_16 = DecoderN;
+
 impl DecoderN {
     pub fn new(n_bits: usize) -> Self {
         let n_outputs = decoder_output_count(n_bits);
@@ -32,9 +35,7 @@ impl DecoderN {
             n_bits,
             input: vec![Wire::default(); n_bits],
             not_gates: vec![NOTGate::default(); n_bits],
-            and_gates: (0..n_outputs)
-                .map(|_| ANDGateN::new(n_bits))
-                .collect(),
+            and_gates: (0..n_outputs).map(|_| ANDGateN::new(n_bits)).collect(),
             output: vec![Wire::default(); n_outputs],
         }
     }

@@ -1,5 +1,7 @@
-use simulation_computer_circuit::{ANDGate, NOTGate, ORGate, Potential, Wire, XORGate,};
-use simulation_computer_components::{adder::RippleCarryAdderN, big_gates::ORGateN, decoder::Decoder3_8, enabler::EnablerN, Component};
+use simulation_computer_circuit::{ANDGate, NOTGate, ORGate, Potential, Wire, XORGate};
+use simulation_computer_components::{
+    adder::RippleCarryAdderN, big_gates::ORGateN, decoder::Decoder3_8, enabler::EnablerN, Component,
+};
 
 /// Right shifter: shifts bits right by one position with carry.
 ///
@@ -286,6 +288,7 @@ pub struct XorerN {
     xor_gates: Vec<XORGate>,
     not_gates: Vec<NOTGate>,
     and_equal_gates: Vec<ANDGate>,
+    candidate_larger_gates: Vec<ANDGate>,
     and_larger_gates: Vec<ANDGate>,
     not_b_gates: Vec<NOTGate>,
     or_larger_gates: Vec<ORGate>,
@@ -300,6 +303,7 @@ impl XorerN {
             xor_gates: vec![XORGate::default(); n_bits],
             not_gates: vec![NOTGate::default(); n_bits],
             and_equal_gates: vec![ANDGate::default(); n_bits],
+            candidate_larger_gates: vec![ANDGate::default(); n_bits],
             and_larger_gates: vec![ANDGate::default(); n_bits],
             not_b_gates: vec![NOTGate::default(); n_bits],
             or_larger_gates: vec![ORGate::default(); n_bits],
@@ -353,13 +357,11 @@ impl Component for XorerN {
             let equal_bit = self.not_gates[i].output();
             let a = self.input[i].output();
             let not_b = self.not_b_gates[i].output();
-            let a_larger_bit = a && not_b;
+            self.candidate_larger_gates[i].input(&a, &not_b);
+            let a_larger_bit = self.candidate_larger_gates[i].output();
 
             self.and_larger_gates[i].input(&equal_so_far, &a_larger_bit);
-            self.or_larger_gates[i].input(
-                &a_larger_so_far,
-                &self.and_larger_gates[i].output(),
-            );
+            self.or_larger_gates[i].input(&a_larger_so_far, &self.and_larger_gates[i].output());
             a_larger_so_far = self.or_larger_gates[i].output();
 
             self.and_equal_gates[i].input(&equal_so_far, &equal_bit);
@@ -460,7 +462,9 @@ impl Component for ALU {
         let a: Vec<Potential> = (0..n).map(|i| self.input[i].output()).collect();
         let b: Vec<Potential> = (n..2 * n).map(|i| self.input[i].output()).collect();
         let carry_in = self.input[2 * n].output();
-        let op: Vec<Potential> = (2 * n + 1..2 * n + 4).map(|i| self.input[i].output()).collect();
+        let op: Vec<Potential> = (2 * n + 1..2 * n + 4)
+            .map(|i| self.input[i].output())
+            .collect();
 
         // Feed all sub-components
         // Shifter right: input + carry_in
@@ -518,8 +522,12 @@ impl Component for ALU {
         let decode: Vec<Potential> = (0..8).map(|i| self.decoder.get_pin_output(i)).collect();
 
         let adder_out: Vec<Potential> = (0..n).map(|i| self.adder.get_pin_output(i)).collect();
-        let shr_out: Vec<Potential> = (0..n).map(|i| self.shifter_right.get_pin_output(i)).collect();
-        let shl_out: Vec<Potential> = (0..n).map(|i| self.shifter_left.get_pin_output(i)).collect();
+        let shr_out: Vec<Potential> = (0..n)
+            .map(|i| self.shifter_right.get_pin_output(i))
+            .collect();
+        let shl_out: Vec<Potential> = (0..n)
+            .map(|i| self.shifter_left.get_pin_output(i))
+            .collect();
         let not_out: Vec<Potential> = (0..n).map(|i| self.notter.get_pin_output(i)).collect();
         let and_out: Vec<Potential> = (0..n).map(|i| self.ander.get_pin_output(i)).collect();
         let or_out: Vec<Potential> = (0..n).map(|i| self.orer.get_pin_output(i)).collect();

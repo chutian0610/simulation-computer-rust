@@ -9,6 +9,7 @@ simulation-computer-components = { path = "../components" }
 simulation-computer-alu = { path = "../alu" }
 simulation-computer-memory = { path = "../memory" }
 simulation-computer-instruction = { path = "../instruction" }
+simulation-computer-stepper = { path = "../stepper" }
 
 [dev-dependencies]
 rstest.workspace = true

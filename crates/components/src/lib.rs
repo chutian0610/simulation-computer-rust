@@ -3,15 +3,14 @@ use std::vec;
 use simulation_computer_circuit::Potential;
 
 pub mod adder;
-pub mod bus1;
-pub mod clock;
 pub mod big_gates;
+pub mod bus1;
 pub mod decoder;
 pub mod enabler;
 pub mod encoder;
+pub mod memory_bit;
 pub mod mux;
 pub mod register;
-pub mod stepper;
 
 /// A trait representing a component with input and output pins.
 pub trait Component {
